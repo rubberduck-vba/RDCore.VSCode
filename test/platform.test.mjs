@@ -85,9 +85,12 @@ test("a manifest that names its hostService through a link to a folder outside t
     const outside = path.dirname(outsideFile(exe("rdc")));
     // a junction on Windows, which needs no privilege; a symbolic link elsewhere.
     fs.symlinkSync(outside, path.join(root, "Linked"), "junction");
-    fs.writeFileSync(path.join(root, launch.ManifestFileName), JSON.stringify({ hostService: `Linked/${exe("rdc")}`, langService: LanguageServer, parseServer: ParseServer }));
+    const manifest = { hostService: `Linked/${exe("rdc")}`, langService: LanguageServer, parseServer: ParseServer };
+    fs.writeFileSync(path.join(root, launch.ManifestFileName), JSON.stringify(manifest));
 
-    assert.throws(() => launch.prepareLanguageServer(root, workspace), error => error instanceof launch.PlatformRootError && error.message.includes("hostService"));
+    assert.throws(
+        () => launch.prepareLanguageServer(root, workspace),
+        error => error instanceof launch.PlatformRootError && error.message.includes("hostService"));
 });
 
 test("a manifest path with .. that stays under the platform root is accepted", () => {
