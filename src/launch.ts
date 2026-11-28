@@ -1,6 +1,6 @@
-// The launch contract of a deployed RDCore platform, restated from RDCore.SDK (RDCoreLanguageServerLaunch, RDCoreDebugAdapterLaunch,
-// PlatformPipeName): which executable, which arguments, which environment, and which pipe. No VS Code API here, so the smoke script
-// runs the very same code.
+// The launch contract of a deployed RDCore platform, restated from RDCore.SDK.Protocols (RDCoreLanguageServerLaunch, RDCoreDebugAdapterLaunch,
+// PlatformRootConfinement, PlatformPipeName, SupportedLanguages): which executable, which arguments, which environment, which pipe, and
+// which files are modules. No VS Code API here, so the smoke script and the tests run the very same code.
 
 import { randomInt } from "node:crypto";
 import * as fs from "node:fs";
@@ -17,6 +17,16 @@ export const PlatformRootEnvironmentVariable = "RDCORE_PLATFORM_ROOT";
 
 /** The switch that starts the language server's executable as a debug adapter. */
 export const DebugAdapterSwitch = "--dap";
+
+/**
+ * The file extensions of the modules of a workspace, by the VS Code language a module opens in: the ModuleFileTypes of every language the
+ * platform serves (SupportedLanguages.All), as package.json contributes them. RD-VBA's and VB6's are one language, vba; BASIC's modules are
+ * RD-VBA's, and its own .rdc is a program of the shell, not a module; VBScript's scripts are vbscript, its language identifier.
+ */
+export const ModuleFileExtensions: Readonly<Record<string, readonly string[]>> = {
+    vba: ["bas", "cls", "frm", "ctl", "pag", "dob", "doccls", "rdform"],
+    vbscript: ["vbs"],
+};
 
 /** The type of debug adapter, as the DAP initialize request's adapterID says it. */
 export const DebugAdapterId = "rdcore";
@@ -86,7 +96,12 @@ export function readManifest(root: string): PlatformManifest {
     }
 }
 
-/** The real path of the language server's executable the manifest names, under the platform root, with or without .exe. */
+/**
+ * The real path of the language server's executable the manifest names, under the platform root, with or without .exe. The language
+ * server starts the environment host and the parse server itself: a manifest that names any of the three outside the platform root is
+ * refused before anything is started (RDCore.SDK.Protocols RDCoreLanguageServerLaunch, PlatformRootConfinement). Where they are under it
+ * is the manifest's to say: rdc at the root itself, or in a folder of its own.
+ */
 export function findLanguageServer(platformRoot: string): { root: string; executable: string } {
     const root = path.resolve(platformRoot);
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
@@ -99,20 +114,54 @@ export function findLanguageServer(platformRoot: string): { root: string; execut
     }
 
     const realRoot = fs.realpathSync.native(root);
-    const named = path.join(root, manifest.langService.replace(/[\\/]/g, path.sep));
+    const confined = (property: string, named: string, file: string) => {
+        const real = realPath(file);
+        if (!isUnder(realRoot, real)) {
+            throw new PlatformRootError(`The manifest of ${root} names a ${property} outside the platform root: ${named}.`);
+        }
+        return real;
+    };
+
+    for (const [property, named] of [["hostService", manifest.hostService], ["parseServer", manifest.parseServer]] as const) {
+        if (named && named.trim() !== "") {
+            confined(property, named, manifestPath(root, named));
+        }
+    }
+
+    const named = manifestPath(root, manifest.langService);
+    confined("langService", manifest.langService, named);
     const other = named.toLowerCase().endsWith(".exe") ? named.slice(0, -4) : named + ".exe";
     const found = [named, other].find(candidate => fs.existsSync(candidate));
     if (!found) {
         throw new PlatformRootError(`The language server the manifest of ${root} names is not there: ${named}.`);
     }
 
-    const real = fs.realpathSync.native(found);
-    const relative = path.relative(realRoot, real);
-    if (relative === "" || relative.startsWith("..") || path.isAbsolute(relative)) {
-        throw new PlatformRootError(`The manifest of ${root} names a language server outside the platform root: ${manifest.langService}.`);
+    return { root, executable: confined("langService", manifest.langService, found) };
+}
+
+// a path the manifest names, relative to the platform root with either slash, as the system is to take it: its ".." is not folded here, so
+// that realPath takes it where the system does (a link's target's parent, except on Windows, which folds it first).
+function manifestPath(root: string, named: string): string {
+    return root + path.sep + named.replace(/[\\/]/g, path.sep);
+}
+
+// the real path of a file, links followed, whether it is there or not: the real path of the part of it that is there, then the rest.
+function realPath(file: string): string {
+    if (fs.existsSync(file)) {
+        return fs.realpathSync.native(file);
     }
 
-    return { root, executable: real };
+    const parent = path.dirname(file);
+    if (parent === file) {
+        return file;
+    }
+    const name = path.basename(file);
+    return name === ".." ? path.dirname(realPath(parent)) : name === "." ? realPath(parent) : path.join(realPath(parent), name);
+}
+
+function isUnder(realRoot: string, real: string): boolean {
+    const relative = path.relative(realRoot, real);
+    return relative !== "" && relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative);
 }
 
 function environment(root: string): NodeJS.ProcessEnv {
