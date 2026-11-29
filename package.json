@@ -22,6 +22,7 @@
   "activationEvents": [
     "workspaceContains:**/.rdproj",
     "onLanguage:vba",
+    "onLanguage:vbscript",
     "onDebugResolve:rdcore",
     "onDebugInitialConfigurations"
   ],
@@ -44,12 +45,24 @@
           ".rdform"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "vbscript",
+        "aliases": [
+          "VBScript",
+          "vbscript"
+        ],
+        "extensions": [
+          ".vbs"
+        ],
+        "configuration": "./language-configuration.json"
       }
     ],
     "configurationDefaults": {
       "files.associations": {
         "*.bas": "vba",
-        "*.cls": "vba"
+        "*.cls": "vba",
+        "*.vbs": "vbscript"
       }
     },
     "configuration": {

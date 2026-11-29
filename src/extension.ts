@@ -11,6 +11,7 @@ import {
 } from "vscode-languageclient/node";
 import {
     DebugAdapterId,
+    ModuleFileExtensions,
     PlatformRootError,
     type WorkspaceFolderEntry,
     connectToPipe,
@@ -22,9 +23,6 @@ import {
 const ClientId = "rdcore";
 const ClientName = "RDCore";
 
-// the modules of RD-VBA and VB6 projects (RDCore.SDK SupportedLanguages.RDVBA and VB6, ModuleFileTypes), as package.json names them.
-const ModuleExtensions = ["bas", "cls", "frm", "ctl", "pag", "dob", "doccls", "rdform"];
-
 let client: LanguageClient | undefined;
 let server: ChildProcess | undefined;
 let output: vscode.LogOutputChannel;
@@ -35,7 +33,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
     context.subscriptions.push(
         vscode.commands.registerCommand("rdcore.restartServer", () => restart()),
-        // the commands of the server's code actions and code lenses that the client runs itself (RDCore.SDK RefactoringCommands).
+        // the commands of the server's code actions and code lenses that the client runs itself (RDCore.SDK.Protocols RefactoringCommands).
+        // rdcore.refactor is not among them: it is offered only to a client that declares the Refactoring capability, which this one does
+        // not, and is given each refactoring's code action with its edit instead.
         vscode.commands.registerCommand("rdcore.rename", rename),
         vscode.commands.registerCommand("rdcore.showReferences", showReferences),
         vscode.commands.registerCommand("rdcore.goToLocation", goToLocation),
@@ -105,11 +105,11 @@ async function start(): Promise<void> {
 
     const serverOptions: ServerOptions = () => startServer(root, workspace);
     const clientOptions: LanguageClientOptions = {
-        // a module is served by its file too: VS Code's own Visual Basic (vb) and TeX languages claim .bas and .cls, and a user
-        // may associate a module to another language.
+        // a module is served by its file too: VS Code's own Visual Basic (vb) and TeX languages claim .bas, .cls and .vbs, and a
+        // user may associate a module to another language.
         documentSelector: [
-            { scheme: "file", language: "vba" },
-            { scheme: "file", pattern: `**/*.{${ModuleExtensions.join(",")}}` },
+            ...Object.keys(ModuleFileExtensions).map(language => ({ scheme: "file", language })),
+            { scheme: "file", pattern: `**/*.{${Object.values(ModuleFileExtensions).flat().join(",")}}` },
         ],
         outputChannel: output,
         // the initialize request's rootUri and only workspace folder: the project folder, as --workspace says it.
@@ -125,7 +125,7 @@ async function start(): Promise<void> {
     }
 }
 
-// the language server listens on a pipe and the client connects to it (RDCore.SDK RDCoreLanguageServerLaunch): VS Code's own pipe
+// the language server listens on a pipe and the client connects to it (RDCore.SDK.Protocols RDCoreLanguageServerLaunch): VS Code's own pipe
 // transport has the roles the other way around.
 async function startServer(root: string, workspace: string): Promise<StreamInfo> {
     const launch = prepareLanguageServer(root, workspace, process.pid);

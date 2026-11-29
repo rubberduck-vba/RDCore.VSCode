@@ -1,0 +1,115 @@
+// The platform launch rules and module files as the extension runs them (out/launch.js, built by esbuild.mjs): node --test test/
+import assert from "node:assert/strict";
+import * as fs from "node:fs";
+import { createRequire } from "node:module";
+import * as os from "node:os";
+import * as path from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const launch = require("../out/launch.js");
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rdcore-vscode-platform-"));
+after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+
+// an executable as the platform's publish names it on this system: with .exe on Windows, without elsewhere.
+const exe = name => (process.platform === "win32" ? `${name}.exe` : name);
+
+const LanguageServer = `RDCore.LanguageServer/${exe("RDCore.LanguageServer")}`;
+const ParseServer = `RDCore.Parsing/${exe("RDCore.ParseServer")}`;
+
+// a platform root with its manifest and an (empty) file for each path the manifest names that is under the root.
+function platform(name, manifest) {
+    const root = path.join(scratch, name);
+    fs.mkdirSync(root, { recursive: true });
+    fs.writeFileSync(path.join(root, launch.ManifestFileName), JSON.stringify(manifest));
+    for (const named of [manifest.hostService, manifest.langService, manifest.parseServer]) {
+        const file = path.resolve(root, named);
+        if (!path.relative(root, file).startsWith("..")) {
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, "");
+        }
+    }
+    return root;
+}
+
+// a file outside every platform root of the tests, which a manifest may name.
+function outsideFile(name) {
+    const file = path.join(scratch, "outside", name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, "");
+    return file;
+}
+
+const workspace = path.join(scratch, "workspace");
+fs.mkdirSync(workspace, { recursive: true });
+
+for (const [layout, hostService] of [
+    ["rdc at the platform root", exe("rdc")],
+    ["rdc in a folder of its own", `RDCore.CLI/${exe("rdc")}`],
+]) {
+    test(`the language server and the debug adapter start as the manifest's langService, in its folder, told the platform root: ${layout}`, () => {
+        const root = platform(`layout-${hostService.length}`, { hostService, langService: LanguageServer, parseServer: ParseServer });
+        const server = fs.realpathSync.native(path.join(root, LanguageServer));
+
+        const ls = launch.prepareLanguageServer(root, workspace, 4242);
+        assert.equal(ls.executable, server);
+        assert.equal(ls.cwd, path.dirname(server));
+        assert.equal(ls.env[launch.PlatformRootEnvironmentVariable], root);
+        assert.deepEqual(ls.args, ["--pipe-name", ls.pipeName, "--workspace", launch.folderUri(workspace), "--client-process-id", "4242"]);
+
+        const dap = launch.prepareDebugAdapter(root, workspace);
+        assert.equal(dap.executable, server);
+        assert.equal(dap.cwd, path.dirname(server));
+        assert.equal(dap.env[launch.PlatformRootEnvironmentVariable], root);
+        assert.deepEqual(dap.args, [launch.DebugAdapterSwitch, "--workspace", launch.folderUri(workspace)]);
+    });
+}
+
+for (const property of ["hostService", "parseServer"]) {
+    test(`a manifest that names its ${property} outside the platform root is refused before anything starts`, () => {
+        const manifest = { hostService: exe("rdc"), langService: LanguageServer, parseServer: ParseServer };
+        manifest[property] = `../outside/${path.basename(outsideFile(path.basename(manifest[property])))}`;
+        const root = platform(`outside-${property}`, manifest);
+
+        for (const prepare of [() => launch.prepareLanguageServer(root, workspace), () => launch.prepareDebugAdapter(root, workspace)]) {
+            assert.throws(prepare, error => error instanceof launch.PlatformRootError && error.message.includes(property));
+        }
+    });
+}
+
+test("a manifest that names its hostService through a link to a folder outside the platform root is refused", () => {
+    const root = platform("linked-host", { hostService: exe("rdc"), langService: LanguageServer, parseServer: ParseServer });
+    const outside = path.dirname(outsideFile(exe("rdc")));
+    // a junction on Windows, which needs no privilege; a symbolic link elsewhere.
+    fs.symlinkSync(outside, path.join(root, "Linked"), "junction");
+    const manifest = { hostService: `Linked/${exe("rdc")}`, langService: LanguageServer, parseServer: ParseServer };
+    fs.writeFileSync(path.join(root, launch.ManifestFileName), JSON.stringify(manifest));
+
+    assert.throws(
+        () => launch.prepareLanguageServer(root, workspace),
+        error => error instanceof launch.PlatformRootError && error.message.includes("hostService"));
+});
+
+test("a manifest path with .. that stays under the platform root is accepted", () => {
+    const root = platform("dot-dot-inside", { hostService: exe("rdc"), langService: LanguageServer, parseServer: `RDCore.LanguageServer/../${ParseServer}` });
+
+    assert.equal(launch.prepareLanguageServer(root, workspace).executable, fs.realpathSync.native(path.join(root, LanguageServer)));
+});
+
+test("package.json contributes each module language with the module file extensions the client serves, and associates only its own", () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(here, "..", "package.json"), "utf8"));
+    const contributed = Object.fromEntries(manifest.contributes.languages.map(language => [language.id, language.extensions]));
+
+    assert.deepEqual(Object.keys(contributed).sort(), Object.keys(launch.ModuleFileExtensions).sort());
+    for (const [language, extensions] of Object.entries(launch.ModuleFileExtensions)) {
+        assert.deepEqual(contributed[language], extensions.map(extension => `.${extension}`), language);
+    }
+
+    // a default association opens a module in the language that contributes its extension.
+    for (const [pattern, language] of Object.entries(manifest.contributes.configurationDefaults["files.associations"])) {
+        assert.ok(contributed[language]?.includes(pattern.replace(/^\*/, "")), `${pattern} -> ${language}`);
+    }
+});

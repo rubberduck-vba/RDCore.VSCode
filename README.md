@@ -18,7 +18,7 @@ RDCore is in active **alpha** development, and this extension with it.
 
 ## What you get
 
-The language server serves the modules of RD-VBA and VB6 projects: `.bas`, `.cls`, `.frm`, `.ctl`, `.pag`, `.dob`, `.doccls` and `.rdform`.
+The language server serves the modules of RD-VBA and VB6 projects: `.bas`, `.cls`, `.frm`, `.ctl`, `.pag`, `.dob`, `.doccls` and `.rdform`. It also serves VBScript scripts (`.vbs`), which open as VBScript.
 
 | Area | What VS Code shows |
 |---|---|
@@ -69,7 +69,7 @@ When the setting is missing, or the folder is not a platform, the extension says
 
 Open the folder of an RDCore project: the folder that has the `.rdproj` file. The extension starts when the folder or a folder under it has one, or when you open a module. It opens the folder of the first `.rdproj` it finds, in the opened folder or up to four folders below it, as the platform's workspace.
 
-The extension opens `.bas` and `.cls` files as VBA (`files.associations`), because VS Code's own Visual Basic and TeX languages also claim them. Another extension can claim a module's file extension too, and the module then opens in that extension's language. The language server still serves it, by its file, and the other extension's features apply to it as well. To open it as VBA, pick **VBA** from the language indicator in the status bar, or add the association to your settings:
+The extension opens `.bas` and `.cls` files as VBA and `.vbs` files as VBScript (`files.associations`), because VS Code's own Visual Basic and TeX languages also claim them. Another extension can claim a module's file extension too, and the module then opens in that extension's language. The language server still serves it, by its file, and the other extension's features apply to it as well. To open it as VBA, pick **VBA** from the language indicator in the status bar, or add the association to your settings:
 
 ```json
 {
