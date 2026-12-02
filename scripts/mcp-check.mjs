@@ -5,6 +5,7 @@
 //   3. tools/call: outline of the first module that declares a procedure, then, for that procedure, find_symbol, definition,
 //      references and describe_at; get_diagnostics for the whole workspace; list_fixes and preview_fix for the first diagnostic that
 //      has a fix; and rename, whose edit the server writes to the copy, which is checked on disk.
+// A tool answered "still loading" is called again, for 300 s in all (scripts/mcp-loading.mjs).
 // The copy is made in the system's temporary folder and deleted at the end: rename writes, and the workspace given is never touched.
 //
 // node scripts/mcp-check.mjs [--platform-root <folder>] [--workspace <folder>]
@@ -17,6 +18,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import * as readline from "node:readline";
 import { fileURLToPath } from "node:url";
+import { callWhileLoading } from "./mcp-loading.mjs";
 
 const require = createRequire(import.meta.url);
 const launch = require("../out/launch.js");
@@ -103,10 +105,13 @@ const request = (method, params, ms = 120_000) => {
     return withTimeout(answer, ms, method);
 };
 
-// a tool's answer: its structured content, or an Error with the text the server gave.
+// a tool's answer: its structured content, or an Error with the text the server gave. While the workspace loads, the server answers "still
+// loading": the tool is called again, up to the total wait in mcp-loading.mjs.
 async function call(name, args, ms = 120_000) {
     const started = Date.now();
-    const answer = await request("tools/call", { name, arguments: args }, ms);
+    const answer = await callWhileLoading(() => request("tools/call", { name, arguments: args }, ms), `${name} ${JSON.stringify(args)}`, {
+        onLoading: (calls, waited) => log(`${name}: the workspace is still loading after ${Math.round(waited / 1000)} s; calling again.`),
+    });
     const took = `${Date.now() - started} ms`;
     if (answer.error) {
         throw new Error(`${name} ${JSON.stringify(args)}: error ${JSON.stringify(answer.error)} (${took})`);
@@ -144,10 +149,11 @@ async function run() {
         return;
     }
 
-    // the first module that declares a procedure, and its first procedure. The first call brings the platform up: it takes longer.
+    // the first module that declares a procedure, and its first procedure. The first call brings the platform up: it takes longer, and is
+    // called again while the workspace loads.
     let target;
     for (const module of modules) {
-        const { content } = await call("outline", { path: module }, 300_000);
+        const { content } = await call("outline", { path: module });
         const entry = (content.entries ?? []).find(item => /\b(Sub|Function)\b/.test(item.declaration ?? ""));
         if (entry) {
             target = { path: module, name: entry.name, line: entry.selectionRange.start.line, column: entry.selectionRange.start.column + 1 };
