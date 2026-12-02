@@ -124,7 +124,8 @@ jobs:
   needs: vulnerable-packages
   if: github.event_name != 'schedule'
   # the smoke script against the latest RDCore release for Linux, which the extension is a client of: the language server
-  # answers completion and hover in the sample (scripts/smoke.mjs), and the debug adapter runs it to a conditional breakpoint.
+  # answers completion and hover in the sample (scripts/smoke.mjs), and the debug adapter runs it to a conditional breakpoint;
+  # and the MCP server of the assistant tools (rdc mcp) answers its tool calls on a copy of the sample (scripts/mcp-check.mjs).
   # The release is framework-dependent: .NET 11 runs it. Its archive is checked against the release's SHA256SUMS before it
   # is unpacked.
   runs-on: ubuntu-latest
@@ -166,6 +167,9 @@ jobs:
 
    - name: Smoke
      run: npm run smoke
+
+   - name: MCP check
+     run: npm run mcp-check
 
  # the only job that can write to the repo: it runs none of the repo's code, just pushes the badge files built above
  badge:

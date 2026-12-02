@@ -28,6 +28,7 @@ Le serveur de langage dessert les modules des projets RD-VBA et VB6 : `.bas`, `.
 | Analyse | Diagnostics avec actions de code (correctifs rapides et refactorisations), lentilles de code, coloration sémantique |
 | Refactorisation | Renommage selon les liaisons, et les refactorisations de la plateforme en actions de code |
 | Débogage | Exécution ou débogage du programme de l'espace de travail, points d'arrêt et points d'arrêt conditionnels, pas à pas, valeurs en ligne, console de débogage |
+| Outils pour l'assistant | Les outils de RDCore pour un assistant en mode agent, comme GitHub Copilot : diagnostics, symboles, définitions, références, correctifs et renommage |
 
 La coloration vient des jetons sémantiques du serveur de langage : l'extension n'a pas de grammaire TextMate.
 
@@ -104,6 +105,26 @@ Appuyez sur F5. Sans `launch.json`, l'extension exécute le programme à partir 
 
 Une configuration `attach` (**RDCore: Attach**) démarre la plateforme pour l'espace de travail sans exécuter de programme, et la console de débogage exécute des instructions comme à une invite.
 
+## Outils pour l'assistant (MCP)
+
+L'extension donne à VS Code un serveur MCP nommé **RDCore** : le `rdc mcp` de la plateforme, sur le dossier du `.rdproj` de l'espace de travail. Un assistant en mode agent, comme GitHub Copilot, peut alors demander à RDCore les diagnostics, les symboles, les définitions et les références de l'espace de travail, le plan d'un module et la description d'un nom, et lister, prévisualiser et appliquer des correctifs et des renommages. Il faut RDCore [v0.2.11-alpha](https://github.com/rubberduck-vba/RDCore/releases/tag/v0.2.11-alpha) ou une version ultérieure, et le paramètre `rdcore.platformRoot`. Sans projet ou sans racine de plateforme, l'extension ne donne aucun serveur.
+
+Les outils paraissent dans le sélecteur d'outils du clavardage (**Configure Tools...**), sous **RDCore** : décochez sa case pour les désactiver, et cochez-la pour les réactiver. **MCP: List Servers** montre le serveur et le démarre, l'arrête ou le redémarre. Un correctif ou un renommage que l'assistant applique est écrit dans les fichiers de l'espace de travail.
+
+Dans un espace de travail sans l'extension, un fichier `.vscode/mcp.json` donne à VS Code le même serveur. Il nomme le `rdc` de la plateforme, dans la racine de la plateforme : `rdc.exe` sous Windows, `rdc` ailleurs.
+
+```json
+{
+  "servers": {
+    "rdcore": {
+      "type": "stdio",
+      "command": "C:\\Dev\\RDCore\\artifacts\\rdcore-dev\\rdc.exe",
+      "args": ["mcp", "--workspace", "${workspaceFolder}"]
+    }
+  }
+}
+```
+
 ## Compiler à partir des sources
 
 À la racine du dépôt, avec Node.js et npm :
@@ -118,6 +139,7 @@ npm run package
 - `npm run build` regroupe l'extension dans `dist/`, et `npm run watch` continue de le faire.
 - F5 dans ce dépôt démarre un hôte de développement d'extension sur `samples/hello`, un petit projet pour essayer l'extension.
 - `npm run smoke` démarre le serveur de langage et l'adaptateur de débogage d'une plateforme avec le code de lancement de l'extension elle-même, envoie à chacun sa requête `initialize` et affiche leurs réponses. Il vérifie la complétion et le survol dans l'exemple : un membre de sa classe, un membre de l'objet `Debug` de la bibliothèque standard, une variable et `CStr`. Il exécute ensuite le programme d'exemple jusqu'à un point d'arrêt conditionnel. Il prend `--platform-root <dossier>` (ou `RDCORE_SMOKE_PLATFORM_ROOT`) et `--workspace <dossier>`. Le flux de travail de compilation l'exécute sous Linux avec la dernière version publiée de RDCore.
+- `npm run mcp-check` démarre le serveur MCP de la plateforme avec le code de lancement de l'extension elle-même, sur une copie d'un espace de travail, et vérifie ses réponses sur son entrée et sa sortie standard : `initialize`, la liste des outils, et des appels de `outline`, `find_symbol`, `definition`, `references`, `describe_at`, `get_diagnostics`, `list_fixes`, `preview_fix` et `rename`, dont il vérifie la modification dans la copie. Il prend les mêmes options que `npm run smoke`.
 
 ### Publier
 
@@ -129,6 +151,7 @@ Une publication se fait de l'une de deux façons. Poussez l'étiquette `v*`, et 
 
 - **Serveur de langage :** l'exécutable que le manifeste nomme `langService`, sous la racine de la plateforme, démarré dans son propre dossier avec `--pipe-name <nom> --workspace <URI du dossier> --client-process-id <pid>`, et `RDCORE_PLATFORM_ROOT` réglé à la racine de la plateforme. Le serveur écoute sur le canal nommé et l'extension s'y connecte : `\\.\pipe\<nom>` sous Windows, un socket de domaine Unix dans le dossier temporaire ailleurs.
 - **Adaptateur de débogage :** le même exécutable, avec `--dap --workspace <URI du dossier>`, qui parle DAP sur son entrée et sa sortie standard.
+- **Serveur MCP :** l'exécutable que le manifeste nomme `hostService` (`rdc`), sous la racine de la plateforme, démarré dans son propre dossier avec `mcp --workspace <dossier>` et `RDCORE_PLATFORM_ROOT` réglé à la racine de la plateforme, qui parle MCP sur son entrée et sa sortie standard.
 
 ## Voir aussi
 
