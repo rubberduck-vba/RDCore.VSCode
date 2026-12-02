@@ -12,9 +12,12 @@ import {
 import {
     DebugAdapterId,
     ModuleFileExtensions,
+    PlatformRootEnvironmentVariable,
     PlatformRootError,
     type WorkspaceFolderEntry,
     connectToPipe,
+    findProjectFolder,
+    mcpServerFor,
     prepareDebugAdapter,
     prepareLanguageServer,
     projectWorkspaceFolder,
@@ -22,6 +25,9 @@ import {
 
 const ClientId = "rdcore";
 const ClientName = "RDCore";
+
+// the id of the extension's MCP server definition provider, as package.json contributes it (mcpServerDefinitionProviders).
+const McpProviderId = "rdcore.assistantTools";
 
 let client: LanguageClient | undefined;
 let server: ChildProcess | undefined;
@@ -41,15 +47,80 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         vscode.commands.registerCommand("rdcore.goToLocation", goToLocation),
         vscode.debug.registerDebugAdapterDescriptorFactory(DebugAdapterId, new DebugAdapterFactory()),
         vscode.debug.registerDebugConfigurationProvider(DebugAdapterId, new DebugConfigurations()),
+        vscode.lm.registerMcpServerDefinitionProvider(McpProviderId, mcpServers),
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration("rdcore.platformRoot")) {
-                void restart();
+                mcpServers.refresh();
+                if (client || hasRDCoreWork()) {
+                    void restart();
+                }
             }
         }),
+        vscode.workspace.onDidChangeWorkspaceFolders(() => mcpServers.refresh()),
     );
 
-    await start();
+    // the editor also activates the extension to list its MCP servers (onMcpCollection), in any workspace: the language server starts for
+    // an RDCore project, or once a module is opened.
+    if (hasRDCoreWork()) {
+        await start();
+    } else {
+        const waiting = vscode.workspace.onDidOpenTextDocument(document => {
+            if (isModule(document)) {
+                waiting.dispose();
+                void start();
+            }
+        });
+        context.subscriptions.push(waiting);
+    }
 }
+
+function hasRDCoreWork(): boolean {
+    return findProjectFolder(workspaceFolders().map(folder => folder.path)) !== undefined || vscode.workspace.textDocuments.some(isModule);
+}
+
+function isModule(document: vscode.TextDocument): boolean {
+    const extension = document.uri.fsPath.split(".").pop()?.toLowerCase() ?? "";
+    return document.uri.scheme === "file"
+        && (document.languageId in ModuleFileExtensions || Object.values(ModuleFileExtensions).some(extensions => extensions.includes(extension)));
+}
+
+// the platform's assistant tools, as an MCP server the editor's chat lists (rdc mcp): one for the workspace's RDCore project, none when
+// there is no project or no platform root. It asks the user nothing: the editor calls it eagerly.
+class McpServers implements vscode.McpServerDefinitionProvider<vscode.McpStdioServerDefinition> {
+    private readonly changed = new vscode.EventEmitter<void>();
+
+    readonly onDidChangeMcpServerDefinitions = this.changed.event;
+
+    refresh(): void {
+        this.changed.fire();
+    }
+
+    provideMcpServerDefinitions(): vscode.McpStdioServerDefinition[] {
+        const root = vscode.workspace.getConfiguration("rdcore").get<string>("platformRoot");
+        let launch;
+        try {
+            launch = mcpServerFor(root, workspaceFolders().map(folder => folder.path));
+        } catch (error) {
+            if (error instanceof PlatformRootError) {
+                output.appendLine(`No MCP server for the assistant tools: ${error.message}`);
+                return [];
+            }
+            throw error;
+        }
+
+        if (!launch) {
+            return [];
+        }
+
+        // the editor's own environment, with the platform root added.
+        const server = new vscode.McpStdioServerDefinition(
+            ClientName, launch.executable, launch.args, { [PlatformRootEnvironmentVariable]: launch.platformRoot }, launch.version);
+        server.cwd = vscode.Uri.file(launch.cwd);
+        return [server];
+    }
+}
+
+const mcpServers = new McpServers();
 
 export async function deactivate(): Promise<void> {
     await stop();

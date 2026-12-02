@@ -1,6 +1,7 @@
 // The launch contract of a deployed RDCore platform, restated from RDCore.SDK.Protocols (RDCoreLanguageServerLaunch, RDCoreDebugAdapterLaunch,
-// PlatformRootConfinement, PlatformPipeName, SupportedLanguages): which executable, which arguments, which environment, which pipe, and
-// which files are modules. No VS Code API here, so the smoke script and the tests run the very same code.
+// PlatformRootConfinement, PlatformPipeName, SupportedLanguages), and from RDCore's rdc mcp (McpCommand), which the SDK has no launch of:
+// which executable, which arguments, which environment, which pipe, and which files are modules. No VS Code API here, so the smoke and MCP
+// check scripts and the tests run the very same code.
 
 import { randomInt } from "node:crypto";
 import * as fs from "node:fs";
@@ -48,11 +49,20 @@ export interface LanguageServerLaunch extends ProcessLaunch {
     readonly pipeName: string;
 }
 
+/** The start of rdc as the platform's MCP server, and the platform's version, which the editor shows its tools as. */
+export interface McpServerLaunch extends ProcessLaunch {
+    readonly version: string | undefined;
+}
+
 interface PlatformManifest {
+    platformVersion?: string;
     langService?: string;
     hostService?: string;
     parseServer?: string;
 }
+
+/** The verb of rdc that serves the platform's assistant tools to an assistant's host over standard input and output (RDCore McpCommand). */
+export const McpVerb = "mcp";
 
 /** A folder as the platform is given it: its absolute file: URI, with a trailing slash, escaped. */
 export function folderUri(folder: string): string {
@@ -90,7 +100,12 @@ export function readManifest(root: string): PlatformManifest {
         // the SDK reads the manifest without regard to the case of its property names.
         const byName = new Map(Object.entries(json).map(([key, value]) => [key.toLowerCase(), value]));
         const text = (name: string) => (typeof byName.get(name) === "string" ? (byName.get(name) as string) : undefined);
-        return { langService: text("langservice"), hostService: text("hostservice"), parseServer: text("parseserver") };
+        return {
+            platformVersion: text("platformversion"),
+            langService: text("langservice"),
+            hostService: text("hostservice"),
+            parseServer: text("parseserver"),
+        };
     } catch (error) {
         throw new PlatformRootError(`${file} is not a platform manifest: ${(error as Error).message}`);
     }
@@ -103,14 +118,33 @@ export function readManifest(root: string): PlatformManifest {
  * is the manifest's to say: rdc at the root itself, or in a folder of its own.
  */
 export function findLanguageServer(platformRoot: string): { root: string; executable: string } {
+    const { root, executable } = findPlatformExecutable(platformRoot, "langService", "language server");
+    return { root, executable };
+}
+
+/**
+ * The real path of rdc, the executable the manifest names as its environment host (hostService), under the platform root, with or without
+ * .exe: what serves the assistant tools (rdc mcp). It is refused for the same reasons as the language server.
+ */
+export function findRdc(platformRoot: string): { root: string; executable: string; manifest: PlatformManifest } {
+    return findPlatformExecutable(platformRoot, "hostService", "rdc");
+}
+
+// the real path of the executable the manifest's property names, once every executable the manifest names is found under the platform root.
+function findPlatformExecutable(
+    platformRoot: string,
+    property: "langService" | "hostService",
+    what: string,
+): { root: string; executable: string; manifest: PlatformManifest } {
     const root = path.resolve(platformRoot);
     if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
         throw new PlatformRootError(`The platform root ${root} does not exist.`);
     }
 
     const manifest = readManifest(root);
-    if (!manifest.langService || manifest.langService.trim() === "") {
-        throw new PlatformRootError(`The manifest of ${root} names no language server (langService).`);
+    const wanted = manifest[property];
+    if (!wanted || wanted.trim() === "") {
+        throw new PlatformRootError(`The manifest of ${root} names no ${what} (${property}).`);
     }
 
     const realRoot = fs.realpathSync.native(root);
@@ -122,21 +156,22 @@ export function findLanguageServer(platformRoot: string): { root: string; execut
         return real;
     };
 
-    for (const [property, named] of [["hostService", manifest.hostService], ["parseServer", manifest.parseServer]] as const) {
-        if (named && named.trim() !== "") {
-            confined(property, named, manifestPath(root, named));
+    for (const other of ["hostService", "parseServer", "langService"] as const) {
+        const named = manifest[other];
+        if (other !== property && named && named.trim() !== "") {
+            confined(other, named, manifestPath(root, named));
         }
     }
 
-    const named = manifestPath(root, manifest.langService);
-    confined("langService", manifest.langService, named);
+    const named = manifestPath(root, wanted);
+    confined(property, wanted, named);
     const other = named.toLowerCase().endsWith(".exe") ? named.slice(0, -4) : named + ".exe";
     const found = [named, other].find(candidate => fs.existsSync(candidate));
     if (!found) {
-        throw new PlatformRootError(`The language server the manifest of ${root} names is not there: ${named}.`);
+        throw new PlatformRootError(`The ${what} the manifest of ${root} names is not there: ${named}.`);
     }
 
-    return { root, executable: confined("langService", manifest.langService, found) };
+    return { root, executable: confined(property, wanted, found), manifest };
 }
 
 // a path the manifest names, relative to the platform root with either slash, as the system is to take it: its ".." is not folded here, so
@@ -190,6 +225,33 @@ export function prepareDebugAdapter(platformRoot: string, workspaceFolder: strin
         cwd: path.dirname(executable),
         env: environment(root),
     };
+}
+
+/**
+ * How to start the platform's MCP server for a workspace folder: rdc, with mcp --workspace <path>, speaking MCP over its standard input
+ * and output (RDCore McpCommand, which takes the folder as a path, not a URI). rdc is started in its own folder and told the platform root,
+ * as the language server is.
+ */
+export function prepareMcpServer(platformRoot: string, workspaceFolder: string): McpServerLaunch {
+    const { root, executable, manifest } = findRdc(platformRoot);
+    return {
+        platformRoot: root,
+        executable,
+        args: [McpVerb, "--workspace", path.resolve(workspaceFolder)],
+        cwd: path.dirname(executable),
+        env: environment(root),
+        version: manifest.platformVersion,
+    };
+}
+
+/**
+ * The platform's MCP server for the opened folders: rdc mcp on the folder of their first .rdproj (findProjectFolder), the folder the language
+ * server opens. None when no platform root is set or no folder has a project; a platform root that can't be used throws PlatformRootError.
+ */
+export function mcpServerFor(platformRoot: string | undefined, openedFolders: readonly string[]): McpServerLaunch | undefined {
+    const root = platformRoot?.trim();
+    const project = findProjectFolder(openedFolders);
+    return root && project ? prepareMcpServer(root, project) : undefined;
 }
 
 /**

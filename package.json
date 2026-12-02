@@ -168,6 +168,12 @@
           }
         ]
       }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "rdcore.assistantTools",
+        "label": "RDCore"
+      }
     ]
   },
   "scripts": {
@@ -178,7 +184,8 @@
     "coverage": "node scripts/coverage.mjs",
     "smoke": "node esbuild.mjs && node scripts/smoke.mjs",
     "package": "vsce package --no-dependencies",
-    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production"
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
+    "mcp-check": "node esbuild.mjs && node scripts/mcp-check.mjs"
   },
   "dependencies": {
     "vscode-languageclient": "^12.0.0"

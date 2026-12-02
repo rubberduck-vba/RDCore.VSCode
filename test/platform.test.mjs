@@ -66,6 +66,20 @@ for (const [layout, hostService] of [
         assert.equal(dap.env[launch.PlatformRootEnvironmentVariable], root);
         assert.deepEqual(dap.args, [launch.DebugAdapterSwitch, "--workspace", launch.folderUri(workspace)]);
     });
+
+    test(`the assistant tools' MCP server starts as the manifest's hostService with mcp, in its folder, told the platform root: ${layout}`, () => {
+        const root = platform(`mcp-layout-${hostService.length}`, {
+            platformVersion: "0.2.11", hostService, langService: LanguageServer, parseServer: ParseServer,
+        });
+        const rdc = fs.realpathSync.native(path.join(root, hostService));
+
+        const mcp = launch.prepareMcpServer(root, workspace);
+        assert.equal(mcp.executable, rdc);
+        assert.equal(mcp.cwd, path.dirname(rdc));
+        assert.equal(mcp.env[launch.PlatformRootEnvironmentVariable], root);
+        assert.deepEqual(mcp.args, ["mcp", "--workspace", path.resolve(workspace)]);
+        assert.equal(mcp.version, "0.2.11");
+    });
 }
 
 for (const property of ["hostService", "parseServer"]) {
@@ -79,6 +93,37 @@ for (const property of ["hostService", "parseServer"]) {
         }
     });
 }
+
+for (const property of ["langService", "parseServer"]) {
+    test(`a manifest that names its ${property} outside the platform root is refused before the MCP server starts`, () => {
+        const manifest = { hostService: exe("rdc"), langService: LanguageServer, parseServer: ParseServer };
+        manifest[property] = `../outside/${path.basename(outsideFile(path.basename(manifest[property])))}`;
+        const root = platform(`mcp-outside-${property}`, manifest);
+
+        assert.throws(() => launch.prepareMcpServer(root, workspace), error => error instanceof launch.PlatformRootError && error.message.includes(property));
+    });
+}
+
+test("a hostService outside the platform root is refused before the MCP server starts", () => {
+    const outside = `../outside/${path.basename(outsideFile(exe("rdc")))}`;
+    const root = platform("mcp-outside-hostService", { hostService: outside, langService: LanguageServer, parseServer: ParseServer });
+
+    assert.throws(() => launch.prepareMcpServer(root, workspace), error => error instanceof launch.PlatformRootError && error.message.includes("hostService"));
+});
+
+test("the editor is given an MCP server for the opened folders only when a platform root is set and a folder has a project", () => {
+    const root = platform("mcp-for-folders", { hostService: exe("rdc"), langService: LanguageServer, parseServer: ParseServer });
+    const project = path.join(scratch, "mcp-project");
+    const bare = path.join(scratch, "mcp-bare");
+    fs.mkdirSync(path.join(project, "src"), { recursive: true });
+    fs.mkdirSync(bare, { recursive: true });
+    fs.writeFileSync(path.join(project, ".rdproj"), "{}");
+
+    assert.deepEqual(launch.mcpServerFor(root, [bare, project])?.args, ["mcp", "--workspace", project]);
+    assert.equal(launch.mcpServerFor(root, [bare]), undefined);
+    assert.equal(launch.mcpServerFor("  ", [project]), undefined);
+    assert.equal(launch.mcpServerFor(undefined, [project]), undefined);
+});
 
 test("a manifest that names its hostService through a link to a folder outside the platform root is refused", () => {
     const root = platform("linked-host", { hostService: exe("rdc"), langService: LanguageServer, parseServer: ParseServer });

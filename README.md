@@ -28,6 +28,7 @@ The language server serves the modules of RD-VBA and VB6 projects: `.bas`, `.cls
 | Analysis | Diagnostics with code actions (quick fixes and refactorings), code lenses, semantic highlighting |
 | Refactoring | Rename by binding, and the platform's refactorings as code actions |
 | Debugging | Running or debugging the workspace's program, breakpoints and conditional breakpoints, stepping, inline values, the debug console |
+| Assistant tools | RDCore's tools for an assistant in agent mode, such as GitHub Copilot: diagnostics, symbols, definitions, references, fixes and rename |
 
 Highlighting comes from the language server's semantic tokens: the extension has no TextMate grammar.
 
@@ -104,6 +105,26 @@ Press F5. With no `launch.json`, the extension runs the program from its entry p
 
 An `attach` configuration (**RDCore: Attach**) brings the platform up for the workspace without running a program, and the debug console runs statements as at a prompt.
 
+## Assistant tools (MCP)
+
+The extension gives VS Code an MCP server named **RDCore**: the platform's `rdc mcp`, on the folder of the workspace's `.rdproj`. An assistant in agent mode, such as GitHub Copilot, can then ask RDCore for the workspace's diagnostics, symbols, definitions and references, a module's outline and a name's description, and list, preview and apply fixes and renames. It needs RDCore [v0.2.11-alpha](https://github.com/rubberduck-vba/RDCore/releases/tag/v0.2.11-alpha) or later and the `rdcore.platformRoot` setting. Without a project or a platform root, the extension gives no server.
+
+The tools appear in the chat's tools picker (**Configure Tools...**), under **RDCore**: clear its box to turn them off, and tick it to turn them back on. **MCP: List Servers** shows the server and starts, stops or restarts it. A fix or a rename that the assistant applies is written to the workspace's files.
+
+In a workspace without the extension, a `.vscode/mcp.json` file gives VS Code the same server. It names the platform's `rdc`, in the platform root: `rdc.exe` on Windows, `rdc` elsewhere.
+
+```json
+{
+  "servers": {
+    "rdcore": {
+      "type": "stdio",
+      "command": "C:\\Dev\\RDCore\\artifacts\\rdcore-dev\\rdc.exe",
+      "args": ["mcp", "--workspace", "${workspaceFolder}"]
+    }
+  }
+}
+```
+
 ## Building from source
 
 From the repository root, with Node.js and npm:
@@ -118,6 +139,7 @@ npm run package
 - `npm run build` bundles the extension into `dist/`, and `npm run watch` keeps doing it.
 - F5 in this repository starts an Extension Development Host on `samples/hello`, a small project to try the extension on.
 - `npm run smoke` starts the language server and the debug adapter of a platform with the extension's own launch code, sends each its `initialize` request, and prints what they answer. It checks completion and hover in the sample: a member of its class, a member of the standard library's `Debug` object, a variable and `CStr`. It then runs the sample program to a conditional breakpoint. It takes `--platform-root <folder>` (or `RDCORE_SMOKE_PLATFORM_ROOT`) and `--workspace <folder>`. The build workflow runs it on Linux against the latest RDCore release.
+- `npm run mcp-check` starts the platform's MCP server with the extension's own launch code, on a copy of a workspace, and checks its answers over standard input and output: `initialize`, the list of tools, and calls of `outline`, `find_symbol`, `definition`, `references`, `describe_at`, `get_diagnostics`, `list_fixes`, `preview_fix` and `rename`, whose edit it checks in the copy. It takes the same options as `npm run smoke`.
 
 ### Releasing
 
@@ -129,6 +151,7 @@ A release is made in one of two ways. Push the `v*` tag, and the workflow attach
 
 - **Language server:** the executable that the manifest names as `langService`, under the platform root, started in its own folder with `--pipe-name <name> --workspace <folder URI> --client-process-id <pid>`, and `RDCORE_PLATFORM_ROOT` set to the platform root. The server listens on the pipe and the extension connects to it: `\\.\pipe\<name>` on Windows, a Unix domain socket in the temporary folder elsewhere.
 - **Debug adapter:** the same executable, with `--dap --workspace <folder URI>`, speaking DAP over its standard input and output.
+- **MCP server:** the executable that the manifest names as `hostService` (`rdc`), under the platform root, started in its own folder with `mcp --workspace <folder>` and `RDCORE_PLATFORM_ROOT` set to the platform root, speaking MCP over its standard input and output.
 
 ## See also
 
