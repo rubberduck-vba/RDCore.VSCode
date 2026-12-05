@@ -2,5 +2,8 @@
 !dist/extension.js
 !language-configuration.json
 !package.json
+!package.nls.json
+!package.nls.fr.json
+!l10n/**
 !README.md
 !LICENSE-GPLv3.md

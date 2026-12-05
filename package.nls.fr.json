@@ -1,0 +1,18 @@
+{
+  "extension.description": "Un client VS Code simple du serveur de langage et de l'adaptateur de débogage RDCore : un client de référence et un banc d'essai.",
+  "rdcore.platformRoot.description": "La racine d'une plateforme RDCore déployée : le dossier de son manifeste `rdcore.json`, par exemple le dossier `artifacts/rdcore-dev` d'une version publiée de RDCore. Obligatoire.",
+  "rdcore.trace.server.description": "Trace la communication entre VS Code et le serveur de langage RDCore.",
+  "command.restartServer.title": "Redémarrer le serveur de langage",
+  "debugger.module.description": "Le nom programmatique du module qui a le point d'entrée. Omettez-le pour exécuter le seul module standard qui déclare le point d'entrée.",
+  "debugger.entryPoint.description": "Le nom de la procédure par laquelle le programme commence.",
+  "debugger.noDebug.description": "Exécute le programme sans le déboguer.",
+  "debugger.launch.name": "Exécuter le programme (RDCore)",
+  "debugger.launch.label": "RDCore : Lancer",
+  "debugger.launch.description": "Exécute le programme de l'espace de travail à partir de son point d'entrée.",
+  "debugger.launchModule.label": "RDCore : Lancer le point d'entrée d'un module",
+  "debugger.launchModule.description": "Exécute une procédure d'un module donné.",
+  "debugger.launchModule.name": "Exécuter ${1:Module1}.${2:Main} (RDCore)",
+  "debugger.attach.label": "RDCore : Attacher",
+  "debugger.attach.description": "Démarre la plateforme pour l'espace de travail sans exécuter de programme : la console de débogage exécute les instructions.",
+  "debugger.attach.name": "Attacher (RDCore)"
+}

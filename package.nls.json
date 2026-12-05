@@ -1,0 +1,18 @@
+{
+  "extension.description": "A plain VS Code client for the RDCore language server and debug adapter: a reference client and test harness.",
+  "rdcore.platformRoot.description": "The platform root of a deployed RDCore platform: the folder of its `rdcore.json` manifest, for example the `artifacts/rdcore-dev` folder of a published RDCore build. Required.",
+  "rdcore.trace.server.description": "Traces the communication between VS Code and the RDCore language server.",
+  "command.restartServer.title": "Restart the Language Server",
+  "debugger.module.description": "The programmatic name of the module that has the entry point. Leave it out to run the one standard module that declares the entry point.",
+  "debugger.entryPoint.description": "The name of the procedure the program starts with.",
+  "debugger.noDebug.description": "Runs the program without debugging it.",
+  "debugger.launch.name": "Run the program (RDCore)",
+  "debugger.launch.label": "RDCore: Launch",
+  "debugger.launch.description": "Runs the program of the workspace from its entry point.",
+  "debugger.launchModule.label": "RDCore: Launch a module's entry point",
+  "debugger.launchModule.description": "Runs a procedure of a given module.",
+  "debugger.launchModule.name": "Run ${1:Module1}.${2:Main} (RDCore)",
+  "debugger.attach.label": "RDCore: Attach",
+  "debugger.attach.description": "Brings the platform up for the workspace without running a program: the debug console runs statements.",
+  "debugger.attach.name": "Attach (RDCore)"
+}
