@@ -88,20 +88,30 @@ test("a scope is the number the server writes it as (SettingScope)", () => {
     assert.equal(settings.SettingScope.Workspace, 1);
 });
 
-// every text package.json shows a user is a placeholder that package.nls.json gives in English, and package.nls.fr.json in French.
+// every text package.json shows a user is a placeholder that package.nls.json gives in English, and package.nls.fr.json in French. The one exception is a
+// text of the platform's settings that the platform gives in English only: an extension's section is headed with its name (rdcore.diagnostics.title,
+// "Diagnostics"), which VS Code shows in French as package.nls.json has it.
 test("every text of package.json is given in English and in French", () => {
     const placeholders = [...JSON.stringify(packageJson).matchAll(/"%([^"%]+)%"/g)].map(match => match[1]);
     assert.ok(placeholders.length > 0, "package.json refers to its texts");
 
-    const english = JSON.parse(fs.readFileSync(path.join(here, "..", "package.nls.json"), "utf8"));
-    const french = JSON.parse(fs.readFileSync(path.join(here, "..", "package.nls.fr.json"), "utf8"));
+    const read = file => JSON.parse(fs.readFileSync(path.join(here, "..", file), "utf8"));
+    const english = read("package.nls.json");
+    const french = read("package.nls.fr.json");
+    const platformsFrench = read(path.join("settings", "rdcore.nls.fr.json"));
+    const englishOnly = Object.keys(read(path.join("settings", "rdcore.nls.json"))).filter(key => !(key in platformsFrench));
     for (const key of placeholders) {
         assert.ok(english[key], `no English text for %${key}%`);
+        if (englishOnly.includes(key)) {
+            assert.ok(!(key in french), `%${key}% has a French text the platform does not give`);
+            continue;
+        }
+
         assert.ok(french[key], `no French text for %${key}%`);
         assert.notEqual(french[key], english[key], `%${key}% is not translated`);
     }
 
-    assert.deepEqual(Object.keys(french).sort(), Object.keys(english).sort(), "the French texts are the English ones'");
+    assert.deepEqual([...Object.keys(french), ...englishOnly].sort(), Object.keys(english).sort(), "the French texts are the English ones'");
 });
 
 // the texts the extension shows at run time (vscode.l10n.t) are given in French too, and each says what the English one says of the same arguments.
@@ -147,5 +157,6 @@ test("package.json and its texts are what the platform's settings make them", ()
     const check = spawnSync(process.execPath, [path.join(here, "..", "scripts", "settings-contribution.mjs"), "--check"], { encoding: "utf8" });
 
     assert.equal(check.status, 0, check.stderr);
-    assert.ok(settings.contributedSettings(packageJson).some(setting => setting.key === "rdcore.inlayHints.arguments"), "the platform's settings are contributed");
+    const keys = settings.contributedSettings(packageJson).map(setting => setting.key);
+    assert.ok(keys.includes("rdcore.inlayHints.arguments"), "the platform's settings are contributed");
 });

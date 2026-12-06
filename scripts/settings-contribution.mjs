@@ -1,6 +1,7 @@
 // The platform's settings, as the extension contributes them: made by a platform (rdc config --schema vscode <folder>), never by hand.
 //
-//   node scripts/settings-contribution.mjs <folder>   takes the files rdc wrote in <folder> into settings/, and merges them into package.json and package.nls*.json
+//   node scripts/settings-contribution.mjs <folder>   takes the files rdc wrote in <folder> into settings/, and merges them into package.json
+//                                                     and package.nls*.json
 //   node scripts/settings-contribution.mjs            merges settings/ again
 //   node scripts/settings-contribution.mjs --check    fails when package.json or a package.nls file is not what settings/ makes it
 //

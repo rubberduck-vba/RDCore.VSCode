@@ -71,6 +71,8 @@ La racine de la plateforme est le dossier d'une archive de publication extraite,
 
 Quand le paramètre est absent, ou que le dossier n'est pas une plateforme, l'extension le dit, avec un bouton qui ouvre le paramètre. Un changement du paramètre redémarre le serveur de langage, et la commande **RDCore: Restart the Language Server** le redémarre en tout temps.
 
+Les paramètres de la plateforme sont aussi dans les paramètres de VS Code, sous **RDCore**, en catégories : Serveur, Mise en forme, Analyse, Indications dans le code, et Diagnostics pour l'extension de diagnostics. Un changement s'applique tout de suite, sans redémarrage, et la plateforme ne lit que ce que vous avez réglé : un paramètre que vous laissez tel quel garde la valeur de la plateforme. Les paramètres d'un dossier l'emportent sur ceux de l'espace de travail, qui l'emportent sur les vôtres. Les correctifs rapides qui désactivent un diagnostic ajoutent son code à `rdcore.analysis.disabledDiagnostics`, dans vos paramètres ou dans ceux de l'espace de travail.
+
 ## Ouvrir un espace de travail
 
 Ouvrez le dossier d'un projet RDCore : le dossier qui contient le fichier `.rdproj`. L'extension démarre quand le dossier ou l'un de ses sous-dossiers en contient un, ou quand vous ouvrez un module. Elle ouvre le dossier du premier `.rdproj` qu'elle trouve, dans le dossier ouvert ou jusqu'à quatre niveaux plus bas, comme espace de travail de la plateforme.
