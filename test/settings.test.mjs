@@ -36,22 +36,21 @@ test("a folder's value is over the workspace's, which is over the user's; an obj
 test("a workspace's value of a setting that is the machine's is not answered, and the user's is", () => {
     const machine = settings.machineKeysOf([
         { key: "rdcore.platform.allowed", scope: "machine" },
-        { key: "rdcore.server.trusted", scope: "application" },
         { key: "rdcore.formatting.indentSpaces", scope: "resource" },
         { key: "rdcore.platformRoot", scope: "machine-overridable" },
     ]);
-    assert.deepEqual(machine, ["platform.allowed", "server.trusted"]);
+    assert.deepEqual(machine, ["platform.allowed"]);
 
     const answer = settings.setValuesOf({
         globalValue: { platform: { allowed: ["user"] } },
-        workspaceValue: { platform: { allowed: ["workspace"] }, server: { trusted: true }, formatting: { indentSpaces: 8 } },
+        workspaceValue: { platform: { allowed: ["workspace"] }, formatting: { indentSpaces: 8 } },
         workspaceFolderValue: { Platform: { Allowed: ["folder"] } },
     }, machine);
 
     assert.deepEqual(answer, { platform: { allowed: ["user"] }, formatting: { indentSpaces: 8 } });
 });
 
-test("the settings contributed are read from package.json, whether its configuration is one category or several", () => {
+test("the settings contributed are read from package.json, from each of its categories", () => {
     const keys = settings.contributedSettings(packageJson).map(setting => setting.key);
     assert.ok(keys.includes("rdcore.platformRoot"), "package.json contributes rdcore.platformRoot");
 
@@ -63,7 +62,6 @@ test("the settings contributed are read from package.json, whether its configura
         { key: "rdcore.formatting.indentSpaces", scope: "resource" },
         { key: "rdcore.platform.allowed", scope: "machine" },
     ]);
-    assert.deepEqual(settings.contributedSettings({}), []);
 });
 
 test("a setting the server asks to change is the contributed key it reads back, whatever the case of either", () => {

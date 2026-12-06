@@ -54,23 +54,24 @@ export interface ContributedSetting {
     scope?: string;
 }
 
-/** The settings package.json contributes, whether its contributes.configuration is one category or several. */
-export function contributedSettings(packageJson: unknown): ContributedSetting[] {
-    const configuration = (packageJson as { contributes?: { configuration?: unknown } } | undefined)?.contributes?.configuration;
-    const categories = Array.isArray(configuration) ? configuration : configuration ? [configuration] : [];
-    return categories.flatMap(category =>
-        Object.entries((category as { properties?: Record<string, { scope?: string }> }).properties ?? {})
-            .map(([key, property]) => ({ key, scope: property?.scope })));
+/** What contributedSettings reads of package.json. */
+type ContributingPackage = { contributes: { configuration: { properties?: Record<string, { scope?: string }> }[] } };
+
+/** The settings package.json contributes: the properties of each category of its contributes.configuration. */
+export function contributedSettings(packageJson: ContributingPackage): ContributedSetting[] {
+    return packageJson.contributes.configuration.flatMap(category =>
+        Object.entries(category.properties ?? {}).map(([key, property]) => ({ key, scope: property.scope })));
 }
 
 /**
- * The keys a workspace does not set, under the section, each part lower-cased: those of the settings that are the machine's or the application's
- * alone. VS Code reads no workspace value of one, and neither does the language server.
+ * The keys a workspace does not set, under the section, each part lower-cased: those of the settings that are the machine's alone. VS Code drops a
+ * workspace's value of a machine key written in the key's own case; this catches one written in another case, which the language server would read, as
+ * it reads keys without regard to case.
  */
 export function machineKeysOf(settings: readonly ContributedSetting[]): string[] {
     const prefix = `${SettingsSection}.`;
     return settings
-        .filter(setting => (setting.scope === "machine" || setting.scope === "application") && setting.key.toLowerCase().startsWith(prefix))
+        .filter(setting => setting.scope === "machine" && setting.key.toLowerCase().startsWith(prefix))
         .map(setting => setting.key.substring(prefix.length).toLowerCase());
 }
 
