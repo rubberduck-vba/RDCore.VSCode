@@ -22,6 +22,21 @@ import {
     prepareLanguageServer,
     projectWorkspaceFolder,
 } from "./launch";
+import {
+    type ContributedSetting,
+    type ListSettingValueParams,
+    type ListSettingValueResult,
+    ListSettingValueMethod,
+    PlatformInitializeMethod,
+    PlatformInitializeParams,
+    SettingScope,
+    SettingsSection,
+    changedList,
+    contributedKeyOf,
+    contributedSettings,
+    machineKeysOf,
+    setValuesOf,
+} from "./settings";
 
 const ClientId = "rdcore";
 const ClientName = "RDCore";
@@ -32,9 +47,12 @@ const McpProviderId = "rdcore.assistantTools";
 let client: LanguageClient | undefined;
 let server: ChildProcess | undefined;
 let output: vscode.LogOutputChannel;
+// the settings package.json contributes, which are the ones a user changes in VS Code's settings.
+let contributed: ContributedSetting[] = [];
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     output = vscode.window.createOutputChannel(ClientName, { log: true });
+    contributed = contributedSettings(context.extension.packageJSON);
     context.subscriptions.push(output);
 
     context.subscriptions.push(
@@ -138,7 +156,7 @@ function platformRoot(): string | undefined {
 }
 
 async function tellToOpenSettings(message: string): Promise<void> {
-    const open = "Open Settings";
+    const open = vscode.l10n.t("Open Settings");
     if ((await vscode.window.showErrorMessage(message, open)) === open) {
         await vscode.commands.executeCommand("workbench.action.openSettings", "rdcore.platformRoot");
     }
@@ -158,7 +176,7 @@ async function start(): Promise<void> {
     }
 
     if (!project) {
-        void vscode.window.showWarningMessage("RDCore: open the folder of an RDCore project (.rdproj) to start the language server.");
+        void vscode.window.showWarningMessage(vscode.l10n.t("RDCore: open the folder of an RDCore project (.rdproj) to start the language server."));
         return;
     }
 
@@ -185,14 +203,40 @@ async function start(): Promise<void> {
         outputChannel: output,
         // the initialize request's rootUri and only workspace folder: the project folder, as --workspace says it.
         workspaceFolder: { uri: vscode.Uri.file(project.path), name: project.name, index: project.index },
+        // a change of the section is said to the server, which then asks for it (workspace/configuration).
+        synchronize: { configurationSection: SettingsSection },
+        middleware: {
+            workspace: {
+                configuration: async (params, token, next) => {
+                    const answered = await next(params, token);
+                    if (!Array.isArray(answered)) {
+                        return answered;
+                    }
+
+                    return params.items.map((item, index) => (item.section === SettingsSection ? settingsSetFor(item.scopeUri) : answered[index]));
+                },
+                // the settings are not sent with the notification (they would be every default too): the server asks for what is set.
+                didChangeConfiguration: (_sections, next) => next(undefined),
+            },
+        },
     };
 
     client = new LanguageClient(ClientId, ClientName, serverOptions, clientOptions);
+    client.onRequest(ListSettingValueMethod, (change: ListSettingValueParams) => listSettingValue(change));
     try {
         await client.start();
     } catch (error) {
         output.appendLine(`The language server did not start: ${(error as Error).message}`);
-        void vscode.window.showErrorMessage(`RDCore: the language server did not start: ${(error as Error).message}`);
+        void vscode.window.showErrorMessage(vscode.l10n.t("RDCore: the language server did not start: {0}", (error as Error).message));
+        return;
+    }
+
+    try {
+        // the platform's handshake says what the client expects of the server: to be asked to change a list.
+        await client.sendRequest(PlatformInitializeMethod, PlatformInitializeParams);
+    } catch (error) {
+        // the server still serves: it only never asks the client to change a list.
+        output.appendLine(`The platform handshake failed: ${(error as Error).message}`);
     }
 }
 
@@ -286,6 +330,49 @@ async function goToLocation(uri: string, range: LspRange): Promise<void> {
     await vscode.window.showTextDocument(uriOf(uri), { selection: rangeOf(range) });
 }
 
+// what is set of the section for a document's folder, or for the workspace: never a default (setValuesOf).
+function settingsSetFor(scopeUri: string | undefined): Record<string, unknown> {
+    const scope = scopeUri ? uriOf(scopeUri) : undefined;
+    return setValuesOf(vscode.workspace.getConfiguration(undefined, scope).inspect(SettingsSection), machineKeysOf(contributed));
+}
+
+// rdcore/settings/listValue: the change is made in the user's settings, or in those of the workspace the document is in (its folder's, in a
+// workspace of several folders), as a change of the user's own; VS Code then says the settings changed.
+async function listSettingValue(change: ListSettingValueParams): Promise<ListSettingValueResult> {
+    const key = contributedKeyOf(change.key, contributed);
+    if (!key) {
+        return { applied: false, reason: vscode.l10n.t("The setting {0} is not one of VS Code's settings.", change.key) };
+    }
+
+    const document = change.document ? uriOf(change.document) : undefined;
+    const folder = document ? vscode.workspace.getWorkspaceFolder(document) : undefined;
+    let target = vscode.ConfigurationTarget.Global;
+    if (change.scope === SettingScope.Workspace) {
+        if (!vscode.workspace.workspaceFolders?.length) {
+            return { applied: false, reason: vscode.l10n.t("No workspace is open to keep the setting {0} in.", change.key) };
+        }
+
+        target = folder && vscode.workspace.workspaceFile ? vscode.ConfigurationTarget.WorkspaceFolder : vscode.ConfigurationTarget.Workspace;
+    }
+
+    const configuration = vscode.workspace.getConfiguration(undefined, folder?.uri);
+    const inspected = configuration.inspect<string[]>(key);
+    const list = target === vscode.ConfigurationTarget.Global ? inspected?.globalValue
+        : target === vscode.ConfigurationTarget.Workspace ? inspected?.workspaceValue
+        : inspected?.workspaceFolderValue;
+    const changed = changedList(list, change.value, change.remove ?? false);
+    if (changed) {
+        try {
+            await configuration.update(key, changed, target);
+        } catch (error) {
+            // VS Code says why it did not write the settings file, in its user's language.
+            return { applied: false, reason: (error as Error).message };
+        }
+    }
+
+    return { applied: true };
+}
+
 // the debug adapter is the language server's executable, started with --dap, speaking DAP over its standard input and output.
 class DebugAdapterFactory implements vscode.DebugAdapterDescriptorFactory {
     createDebugAdapterDescriptor(session: vscode.DebugSession): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
@@ -295,10 +382,10 @@ class DebugAdapterFactory implements vscode.DebugAdapterDescriptorFactory {
             : workspaceFolders();
         const workspace = projectWorkspaceFolder(folders)?.path;
         if (!root) {
-            throw new Error("rdcore.platformRoot is not set.");
+            throw new Error(vscode.l10n.t("rdcore.platformRoot is not set."));
         }
         if (!workspace) {
-            throw new Error("Open the folder of an RDCore project (.rdproj) to debug it.");
+            throw new Error(vscode.l10n.t("Open the folder of an RDCore project (.rdproj) to debug it."));
         }
 
         const launch = prepareDebugAdapter(root, workspace);
@@ -315,7 +402,7 @@ function stringsOnly(env: NodeJS.ProcessEnv): Record<string, string> {
 class DebugConfigurations implements vscode.DebugConfigurationProvider {
     resolveDebugConfiguration(_folder: vscode.WorkspaceFolder | undefined, config: vscode.DebugConfiguration): vscode.DebugConfiguration {
         if (!config.type && !config.request && !config.name) {
-            return { type: DebugAdapterId, request: "launch", name: "Run the program (RDCore)" };
+            return { type: DebugAdapterId, request: "launch", name: vscode.l10n.t("Run the program (RDCore)") };
         }
 
         return config;

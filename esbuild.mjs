@@ -1,4 +1,4 @@
-// Bundles the extension into dist/extension.js, and the launch code alone into out/launch.js for the smoke script.
+// Bundles the extension into dist/extension.js, and the launch and settings code alone into out/ for the smoke script and the tests.
 import * as esbuild from "esbuild";
 
 const production = process.argv.includes("--production");
@@ -17,6 +17,7 @@ const common = {
 const contexts = await Promise.all([
     esbuild.context({ ...common, entryPoints: ["src/extension.ts"], outfile: "dist/extension.js", external: ["vscode"] }),
     esbuild.context({ ...common, entryPoints: ["src/launch.ts"], outfile: "out/launch.js" }),
+    esbuild.context({ ...common, entryPoints: ["src/settings.ts"], outfile: "out/settings.js" }),
 ]);
 
 if (watch) {

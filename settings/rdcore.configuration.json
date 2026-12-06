@@ -1,0 +1,382 @@
+[
+  {
+    "id": "rdcore.server",
+    "title": "%rdcore.server.title%",
+    "order": 0,
+    "properties": {
+      "rdcore.server.traceLevel": {
+        "type": "string",
+        "enum": [
+          "Trace",
+          "Debug",
+          "Information",
+          "Warning",
+          "Error",
+          "Critical",
+          "None"
+        ],
+        "default": "Trace",
+        "scope": "resource",
+        "order": 0,
+        "description": "%rdcore.server.traceLevel.description%"
+      },
+      "rdcore.server.verbose": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 1,
+        "description": "%rdcore.server.verbose.description%"
+      },
+      "rdcore.server.wireErrorDetail": {
+        "type": "string",
+        "enum": [
+          "RepoRelative",
+          "FileName",
+          "Redacted"
+        ],
+        "default": "RepoRelative",
+        "scope": "resource",
+        "order": 2,
+        "description": "%rdcore.server.wireErrorDetail.description%"
+      }
+    }
+  },
+  {
+    "id": "rdcore.formatting",
+    "title": "%rdcore.formatting.title%",
+    "order": 1,
+    "properties": {
+      "rdcore.formatting.indentEntireProcedureBody": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 0,
+        "description": "%rdcore.formatting.indentEntireProcedureBody.description%"
+      },
+      "rdcore.formatting.indentEnumTypeAsProcedure": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 1,
+        "description": "%rdcore.formatting.indentEnumTypeAsProcedure.description%"
+      },
+      "rdcore.formatting.indentFirstCommentBlock": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 2,
+        "description": "%rdcore.formatting.indentFirstCommentBlock.description%"
+      },
+      "rdcore.formatting.indentFirstDeclarationBlock": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 3,
+        "description": "%rdcore.formatting.indentFirstDeclarationBlock.description%"
+      },
+      "rdcore.formatting.ignoreEmptyLinesInFirstBlocks": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 4,
+        "description": "%rdcore.formatting.ignoreEmptyLinesInFirstBlocks.description%"
+      },
+      "rdcore.formatting.alignCommentsWithCode": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 5,
+        "description": "%rdcore.formatting.alignCommentsWithCode.description%"
+      },
+      "rdcore.formatting.alignContinuations": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 6,
+        "description": "%rdcore.formatting.alignContinuations.description%"
+      },
+      "rdcore.formatting.ignoreOperatorsInContinuations": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 7,
+        "description": "%rdcore.formatting.ignoreOperatorsInContinuations.description%"
+      },
+      "rdcore.formatting.indentCase": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 8,
+        "description": "%rdcore.formatting.indentCase.description%"
+      },
+      "rdcore.formatting.forceDebugStatementsInColumn1": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 9,
+        "description": "%rdcore.formatting.forceDebugStatementsInColumn1.description%"
+      },
+      "rdcore.formatting.forceDebugPrintInColumn1": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 10,
+        "description": "%rdcore.formatting.forceDebugPrintInColumn1.description%"
+      },
+      "rdcore.formatting.forceDebugAssertInColumn1": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 11,
+        "description": "%rdcore.formatting.forceDebugAssertInColumn1.description%"
+      },
+      "rdcore.formatting.forceStopInColumn1": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 12,
+        "description": "%rdcore.formatting.forceStopInColumn1.description%"
+      },
+      "rdcore.formatting.forceCompilerDirectivesInColumn1": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 13,
+        "description": "%rdcore.formatting.forceCompilerDirectivesInColumn1.description%"
+      },
+      "rdcore.formatting.indentCompilerDirectives": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 14,
+        "description": "%rdcore.formatting.indentCompilerDirectives.description%"
+      },
+      "rdcore.formatting.alignDims": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 15,
+        "description": "%rdcore.formatting.alignDims.description%"
+      },
+      "rdcore.formatting.alignDimColumn": {
+        "type": "integer",
+        "default": 15,
+        "minimum": 0,
+        "maximum": 100,
+        "scope": "resource",
+        "order": 16,
+        "description": "%rdcore.formatting.alignDimColumn.description%"
+      },
+      "rdcore.formatting.endOfLineCommentStyle": {
+        "type": "string",
+        "enum": [
+          "Absolute",
+          "SameGap",
+          "StandardGap",
+          "AlignInColumn"
+        ],
+        "default": "AlignInColumn",
+        "scope": "resource",
+        "order": 17,
+        "description": "%rdcore.formatting.endOfLineCommentStyle.description%"
+      },
+      "rdcore.formatting.endOfLineCommentColumnSpaceAlignment": {
+        "type": "integer",
+        "default": 50,
+        "minimum": 0,
+        "maximum": 100,
+        "scope": "resource",
+        "order": 18,
+        "description": "%rdcore.formatting.endOfLineCommentColumnSpaceAlignment.description%"
+      },
+      "rdcore.formatting.emptyLineHandlingMethod": {
+        "type": "string",
+        "enum": [
+          "Ignore",
+          "Remove",
+          "Indent"
+        ],
+        "default": "Ignore",
+        "scope": "resource",
+        "order": 19,
+        "description": "%rdcore.formatting.emptyLineHandlingMethod.description%"
+      },
+      "rdcore.formatting.indentSpaces": {
+        "type": "integer",
+        "default": 4,
+        "minimum": 0,
+        "maximum": 32,
+        "scope": "resource",
+        "order": 20,
+        "description": "%rdcore.formatting.indentSpaces.description%"
+      },
+      "rdcore.formatting.verticallySpaceProcedures": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 21,
+        "description": "%rdcore.formatting.verticallySpaceProcedures.description%"
+      },
+      "rdcore.formatting.linesBetweenProcedures": {
+        "type": "integer",
+        "default": 1,
+        "minimum": 0,
+        "maximum": 2,
+        "scope": "resource",
+        "order": 22,
+        "description": "%rdcore.formatting.linesBetweenProcedures.description%"
+      },
+      "rdcore.formatting.groupRelatedProperties": {
+        "type": "boolean",
+        "default": false,
+        "scope": "resource",
+        "order": 23,
+        "description": "%rdcore.formatting.groupRelatedProperties.description%"
+      },
+      "rdcore.formatting.formatOnType": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 24,
+        "description": "%rdcore.formatting.formatOnType.description%"
+      },
+      "rdcore.formatting.completeBlocks": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 25,
+        "description": "%rdcore.formatting.completeBlocks.description%"
+      },
+      "rdcore.formatting.snippets": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 26,
+        "description": "%rdcore.formatting.snippets.description%"
+      },
+      "rdcore.formatting.snippetDimPlacement": {
+        "type": "string",
+        "enum": [
+          "AboveBlock",
+          "ProcedureTop"
+        ],
+        "default": "AboveBlock",
+        "scope": "resource",
+        "order": 27,
+        "description": "%rdcore.formatting.snippetDimPlacement.description%"
+      },
+      "rdcore.formatting.prettyList": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 28,
+        "description": "%rdcore.formatting.prettyList.description%"
+      }
+    }
+  },
+  {
+    "id": "rdcore.analysis",
+    "title": "%rdcore.analysis.title%",
+    "order": 2,
+    "properties": {
+      "rdcore.analysis.disabledDiagnostics": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "scope": "resource",
+        "order": 0,
+        "description": "%rdcore.analysis.disabledDiagnostics.description%"
+      }
+    }
+  },
+  {
+    "id": "rdcore.inlayHints",
+    "title": "%rdcore.inlayHints.title%",
+    "order": 3,
+    "properties": {
+      "rdcore.inlayHints.arguments": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 0,
+        "description": "%rdcore.inlayHints.arguments.description%"
+      },
+      "rdcore.inlayHints.blockEnds": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 1,
+        "description": "%rdcore.inlayHints.blockEnds.description%"
+      },
+      "rdcore.inlayHints.nextVariables": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 2,
+        "description": "%rdcore.inlayHints.nextVariables.description%"
+      },
+      "rdcore.inlayHints.implicitModifiers": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 3,
+        "description": "%rdcore.inlayHints.implicitModifiers.description%"
+      },
+      "rdcore.inlayHints.implicitTypes": {
+        "type": "boolean",
+        "default": true,
+        "scope": "resource",
+        "order": 4,
+        "description": "%rdcore.inlayHints.implicitTypes.description%"
+      }
+    }
+  },
+  {
+    "id": "rdcore.diagnostics",
+    "title": "%rdcore.diagnostics.title%",
+    "order": 4,
+    "properties": {
+      "rdcore.diagnostics.meaningfulNames.allowedNames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "scope": "resource",
+        "order": 0,
+        "description": "%rdcore.diagnostics.meaningfulNames.allowedNames.description%"
+      },
+      "rdcore.diagnostics.hungarianNotation.allowedNames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "scope": "resource",
+        "order": 1,
+        "description": "%rdcore.diagnostics.hungarianNotation.allowedNames.description%"
+      },
+      "rdcore.diagnostics.forStep": {
+        "type": "string",
+        "enum": [
+          "Implicit",
+          "Explicit"
+        ],
+        "default": "Implicit",
+        "scope": "resource",
+        "order": 2,
+        "description": "%rdcore.diagnostics.forStep.description%"
+      },
+      "rdcore.diagnostics.byRefModifier": {
+        "type": "string",
+        "enum": [
+          "Explicit",
+          "Implicit"
+        ],
+        "default": "Explicit",
+        "scope": "resource",
+        "order": 3,
+        "description": "%rdcore.diagnostics.byRefModifier.description%"
+      }
+    }
+  }
+]

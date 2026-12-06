@@ -71,6 +71,8 @@ The platform root is the folder of an extracted release archive, a version that 
 
 When the setting is missing, or the folder is not a platform, the extension says so, with a button that opens the setting. A change to the setting restarts the language server, and the **RDCore: Restart the Language Server** command restarts it at any time.
 
+The platform's own settings are in VS Code's settings too, under **RDCore**, in categories: Server, Formatting, Analysis, Inlay hints, and Diagnostics for the diagnostics extension. A change applies at once, without a restart, and the platform reads only what you set: a setting you leave alone keeps the platform's value. A folder's settings take precedence over the workspace's, which take precedence over yours. The quick fixes that turn a diagnostic off add its code to `rdcore.analysis.disabledDiagnostics`, in your settings or in the workspace's.
+
 ## Opening a workspace
 
 Open the folder of an RDCore project: the folder that has the `.rdproj` file. The extension starts when the folder or a folder under it has one, or when you open a module. It opens the folder of the first `.rdproj` it finds, in the opened folder or up to four folders below it, as the platform's workspace.

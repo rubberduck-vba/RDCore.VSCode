@@ -1,0 +1,10 @@
+{
+  "Open Settings": "Ouvrir les paramètres",
+  "RDCore: open the folder of an RDCore project (.rdproj) to start the language server.": "RDCore : ouvrez le dossier d'un projet RDCore (.rdproj) pour démarrer le serveur de langage.",
+  "RDCore: the language server did not start: {0}": "RDCore : le serveur de langage n'a pas démarré : {0}",
+  "The setting {0} is not one of VS Code's settings.": "Le paramètre {0} n'est pas un paramètre de VS Code.",
+  "No workspace is open to keep the setting {0} in.": "Aucun espace de travail n'est ouvert pour y garder le paramètre {0}.",
+  "rdcore.platformRoot is not set.": "rdcore.platformRoot n'est pas défini.",
+  "Open the folder of an RDCore project (.rdproj) to debug it.": "Ouvrez le dossier d'un projet RDCore (.rdproj) pour le déboguer.",
+  "Run the program (RDCore)": "Exécuter le programme (RDCore)"
+}
