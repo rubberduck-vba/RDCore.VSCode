@@ -1,6 +1,7 @@
 // The settings code as the extension runs it (out/settings.js, built by esbuild.mjs): node --test test/
 import assert from "node:assert/strict";
 import * as fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import * as path from "node:path";
 import { test } from "node:test";
@@ -121,4 +122,30 @@ test("a setting is one setting whatever the case it is written in at each scope,
     const answer = settings.setValuesOf({ globalValue: { formatting: { indentSpaces: 2 } }, workspaceValue: { Formatting: { IndentSpaces: 5 } } });
 
     assert.deepEqual(answer, { formatting: { indentSpaces: 5 } });
+});
+
+test("a merge puts the platform's categories after the extension's own, and its texts in place of the ones it had", async () => {
+    const { merged } = await import("../scripts/settings-contribution.mjs");
+    const own = { title: "RDCore", properties: { "rdcore.platformRoot": { type: "string" } } };
+    const before = { name: "rdcore-vscode", contributes: { commands: [], configuration: [own, { id: "rdcore.gone", properties: {} }] } };
+    const nls = { "package.nls.json": { "extension.description": "mine", "rdcore.gone.title": "Gone", "rdcore.formatting.title": "Old" } };
+    const generated = {
+        configuration: [{ id: "rdcore.formatting", title: "%rdcore.formatting.title%", properties: {} }],
+        texts: { "package.nls.json": { "rdcore.formatting.title": "Formatting" } },
+        previous: { "package.nls.json": { "rdcore.gone.title": "Gone", "rdcore.formatting.title": "Old" } },
+    };
+
+    const result = merged(before, nls, generated);
+
+    assert.deepEqual(result.packageJson.contributes.configuration.map(category => category.id ?? category.title), ["RDCore", "rdcore.formatting"]);
+    assert.deepEqual(result.packageJson.contributes.commands, [], "the rest of package.json is kept");
+    assert.deepEqual(result.packageNls["package.nls.json"], { "extension.description": "mine", "rdcore.formatting.title": "Formatting" });
+});
+
+// what package.json contributes for the platform's settings is what a platform wrote (settings/, from rdc config --schema vscode), never edited by hand.
+test("package.json and its texts are what the platform's settings make them", () => {
+    const check = spawnSync(process.execPath, [path.join(here, "..", "scripts", "settings-contribution.mjs"), "--check"], { encoding: "utf8" });
+
+    assert.equal(check.status, 0, check.stderr);
+    assert.ok(settings.contributedSettings(packageJson).some(setting => setting.key === "rdcore.inlayHints.arguments"), "the platform's settings are contributed");
 });
