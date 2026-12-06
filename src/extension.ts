@@ -225,11 +225,18 @@ async function start(): Promise<void> {
     client.onRequest(ListSettingValueMethod, (change: ListSettingValueParams) => listSettingValue(change));
     try {
         await client.start();
-        // the platform's handshake says what the client expects of the server: to be asked to change a list.
-        await client.sendRequest(PlatformInitializeMethod, PlatformInitializeParams);
     } catch (error) {
         output.appendLine(`The language server did not start: ${(error as Error).message}`);
         void vscode.window.showErrorMessage(vscode.l10n.t("RDCore: the language server did not start: {0}", (error as Error).message));
+        return;
+    }
+
+    try {
+        // the platform's handshake says what the client expects of the server: to be asked to change a list.
+        await client.sendRequest(PlatformInitializeMethod, PlatformInitializeParams);
+    } catch (error) {
+        // the server still serves: it only never asks the client to change a list.
+        output.appendLine(`The platform handshake failed: ${(error as Error).message}`);
     }
 }
 

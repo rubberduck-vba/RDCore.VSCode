@@ -29,10 +29,8 @@ const jsonText = value => JSON.stringify(value, null, 2) + "\n";
  * @param generated the configuration and the texts rdc wrote, by package.nls file name; and the texts it wrote before (`previous`), which are removed.
  */
 export function merged(packageJson, packageNls, generated) {
-    const configuration = packageJson.contributes.configuration;
-    const categories = Array.isArray(configuration) ? configuration : [configuration];
     // a category of the platform's settings is one rdc made (rdcore.<section>): the ones it made before are replaced, whatever sections it makes now.
-    const own = categories.filter(category => !(category.id ?? "").startsWith("rdcore."));
+    const own = packageJson.contributes.configuration.filter(category => !(category.id ?? "").startsWith("rdcore."));
     const json = { ...packageJson, contributes: { ...packageJson.contributes, configuration: [...own, ...generated.configuration] } };
 
     const nls = {};
