@@ -235,7 +235,7 @@ async function start(): Promise<void> {
         // the platform's handshake says what the client expects of the server: to be asked to change a list.
         await client.sendRequest(PlatformInitializeMethod, PlatformInitializeParams);
     } catch (error) {
-        // the server still serves: it only never asks the client to change a list.
+        // the server serves without it, and never asks the client to change a list.
         output.appendLine(`The platform handshake failed: ${(error as Error).message}`);
     }
 }
