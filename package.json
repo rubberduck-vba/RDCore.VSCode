@@ -2,7 +2,7 @@
   "name": "rdcore-vscode",
   "displayName": "RDCore",
   "description": "%extension.description%",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "rubberduck-vba",
   "license": "GPL-3.0-or-later",
   "private": true,
