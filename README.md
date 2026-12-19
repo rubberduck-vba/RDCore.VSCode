@@ -77,6 +77,8 @@ The platform's own settings are in VS Code's settings too, under **RDCore**, in 
 
 Open the folder of an RDCore project: the folder that has the `.rdproj` file. The extension starts when the folder or a folder under it has one, or when you open a module. It opens the folder of the first `.rdproj` it finds, in the opened folder or up to four folders below it, as the platform's workspace.
 
+A module you open from outside the folder, and an untitled file whose language is VBA or VBScript, are served too, each as a project of its own: they get the findings, the completion and the other features a module of the project gets, with RDCore [v0.3.3-alpha](https://github.com/rubberduck-vba/RDCore/releases/tag/v0.3.3-alpha) or later.
+
 The extension opens `.bas` and `.cls` files as VBA and `.vbs` files as VBScript (`files.associations`), because VS Code's own Visual Basic and TeX languages also claim them. Another extension can claim a module's file extension too, and the module then opens in that extension's language. The language server still serves it, by its file, and the other extension's features apply to it as well. To open it as VBA, pick **VBA** from the language indicator in the status bar, or add the association to your settings:
 
 ```json

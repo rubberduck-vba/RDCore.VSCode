@@ -11,16 +11,17 @@ import {
 } from "vscode-languageclient/node";
 import {
     DebugAdapterId,
-    ModuleFileExtensions,
     PlatformRootEnvironmentVariable,
     PlatformRootError,
     type WorkspaceFolderEntry,
     connectToPipe,
     findProjectFolder,
+    isServed,
     mcpServerFor,
     prepareDebugAdapter,
     prepareLanguageServer,
     projectWorkspaceFolder,
+    servedDocuments,
 } from "./launch";
 import {
     type ContributedSetting,
@@ -78,7 +79,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
 
     // the editor also activates the extension to list its MCP servers (onMcpCollection), in any workspace: the language server starts for
-    // an RDCore project, or once a module is opened.
+    // an RDCore project, or once a module is opened, a file or an untitled buffer.
     if (hasRDCoreWork()) {
         await start();
     } else {
@@ -97,9 +98,7 @@ function hasRDCoreWork(): boolean {
 }
 
 function isModule(document: vscode.TextDocument): boolean {
-    const extension = document.uri.fsPath.split(".").pop()?.toLowerCase() ?? "";
-    return document.uri.scheme === "file"
-        && (document.languageId in ModuleFileExtensions || Object.values(ModuleFileExtensions).some(extensions => extensions.includes(extension)));
+    return isServed({ scheme: document.uri.scheme, path: document.uri.path, languageId: document.languageId });
 }
 
 // the platform's assistant tools, as an MCP server the editor's chat lists (rdc mcp): one for the workspace's RDCore project, none when
@@ -194,12 +193,7 @@ async function start(): Promise<void> {
 
     const serverOptions: ServerOptions = () => startServer(root, workspace);
     const clientOptions: LanguageClientOptions = {
-        // a module is served by its file too: VS Code's own Visual Basic (vb) and TeX languages claim .bas, .cls and .vbs, and a
-        // user may associate a module to another language.
-        documentSelector: [
-            ...Object.keys(ModuleFileExtensions).map(language => ({ scheme: "file", language })),
-            { scheme: "file", pattern: `**/*.{${Object.values(ModuleFileExtensions).flat().join(",")}}` },
-        ],
+        documentSelector: servedDocuments(),
         outputChannel: output,
         // the initialize request's rootUri and only workspace folder: the project folder, as --workspace says it.
         workspaceFolder: { uri: vscode.Uri.file(project.path), name: project.name, index: project.index },

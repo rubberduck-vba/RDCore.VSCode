@@ -128,6 +128,50 @@ test("the editor is given an MCP server for the opened folders only when a platf
     assert.equal(launch.mcpServerFor(undefined, [project]), undefined);
 });
 
+// a document the editor holds, as isServed takes it: the scheme and path of its URI, and its language.
+const held = (scheme, documentPath, languageId) => ({ scheme, path: documentPath, languageId });
+
+test("the server is given a file and an untitled buffer of a module language, or with a module's file extension, and nothing else", () => {
+    const served = [
+        held("file", "/c:/work/Module1.bas", "vba"),
+        held("file", "/c:/elsewhere/Script.vbs", "vbscript"),
+        held("untitled", "Untitled-1", "vba"),
+        held("untitled", "Untitled-2", "vbscript"),
+        // a module opened in another language, VS Code's own Visual Basic or a language the user associates, is served by its file extension.
+        held("file", "/c:/work/Form1.FRM", "vb"),
+        held("untitled", "/c:/work/New.cls", "plaintext"),
+    ];
+    const notServed = [
+        held("untitled", "Untitled-3", "plaintext"),
+        held("file", "/c:/work/notes.txt", "plaintext"),
+        held("file", "/c:/work/bas", "plaintext"),
+        // the same module seen through another scheme (a commit's copy, a diff's) is the server's only as the file it is.
+        held("git", "/c:/work/Module1.bas", "vba"),
+        held("vscode-notebook-cell", "/c:/work/Notes.ipynb", "vba"),
+    ];
+
+    for (const document of served) {
+        assert.ok(launch.isServed(document), JSON.stringify(document));
+    }
+    for (const document of notServed) {
+        assert.ok(!launch.isServed(document), JSON.stringify(document));
+    }
+});
+
+test("the language client selects, in each scheme the server is given, each module language and each module file extension", () => {
+    const filters = launch.servedDocuments();
+    const pattern = `**/*.{${Object.values(launch.ModuleFileExtensions).flat().join(",")}}`;
+
+    assert.deepEqual([...launch.ServedSchemes].sort(), ["file", "untitled"]);
+    for (const scheme of launch.ServedSchemes) {
+        const ofScheme = filters.filter(filter => filter.scheme === scheme);
+        const languages = ofScheme.filter(filter => filter.language).map(filter => filter.language);
+        assert.deepEqual(languages.sort(), Object.keys(launch.ModuleFileExtensions).sort(), scheme);
+        assert.deepEqual(ofScheme.filter(filter => filter.pattern).map(filter => filter.pattern), [pattern], scheme);
+    }
+    assert.equal(filters.length, launch.ServedSchemes.length * (Object.keys(launch.ModuleFileExtensions).length + 1), "no filter of another scheme");
+});
+
 test("a manifest that names its hostService through a link to a folder outside the platform root is refused", () => {
     const root = platform("linked-host", { hostService: exe("rdc"), langService: LanguageServer, parseServer: ParseServer });
     const outside = path.dirname(outsideFile(exe("rdc")));
