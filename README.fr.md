@@ -77,7 +77,7 @@ Les paramètres de la plateforme sont aussi dans les paramètres de VS Code, sou
 
 Ouvrez le dossier d'un projet RDCore : le dossier qui contient le fichier `.rdproj`. L'extension démarre quand le dossier ou l'un de ses sous-dossiers en contient un, ou quand vous ouvrez un module. Elle ouvre le dossier du premier `.rdproj` qu'elle trouve, dans le dossier ouvert ou jusqu'à quatre niveaux plus bas, comme espace de travail de la plateforme.
 
-Un module que vous ouvrez hors du dossier, et un fichier sans titre dont le langage est VBA ou VBScript, sont servis aussi, chacun comme un projet à part : ils ont les diagnostics, la complétion et les autres fonctionnalités d'un module du projet, avec RDCore v0.3.3-alpha ou une version ultérieure.
+Un module que vous ouvrez hors du dossier, et un fichier sans titre dont le langage est VBA ou VBScript, sont servis aussi, chacun comme un projet à part : ils ont les diagnostics, la complétion et les autres fonctionnalités d'un module du projet, avec RDCore [v0.3.3-alpha](https://github.com/rubberduck-vba/RDCore/releases/tag/v0.3.3-alpha) ou une version ultérieure.
 
 L'extension ouvre les fichiers `.bas` et `.cls` comme du VBA et les fichiers `.vbs` comme du VBScript (`files.associations`), parce que les langages Visual Basic et TeX intégrés à VS Code les revendiquent aussi. Une autre extension peut revendiquer l'extension de fichier d'un module, et le module s'ouvre alors dans le langage de cette extension. Le serveur de langage le sert quand même, d'après son fichier, et les fonctionnalités de l'autre extension s'y appliquent aussi. Pour l'ouvrir comme du VBA, choisissez **VBA** dans l'indicateur de langage de la barre d'état, ou ajoutez l'association à vos paramètres :
 
