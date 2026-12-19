@@ -215,13 +215,16 @@ export function prepareLanguageServer(platformRoot: string, workspaceFolder: str
     return { platformRoot: root, executable, args, cwd: path.dirname(executable), env: environment(root), pipeName };
 }
 
-/** How to start the debug adapter for a workspace folder: the language server's executable, with --dap --workspace <uri>. */
-export function prepareDebugAdapter(platformRoot: string, workspaceFolder: string): ProcessLaunch {
+/**
+ * How to start the debug adapter for a workspace folder: the language server's executable, with --dap --workspace <uri>. With no folder, --dap
+ * alone: the adapter starts on a scratch workspace of its own, to run the file a launch names (its program) as a project of its own.
+ */
+export function prepareDebugAdapter(platformRoot: string, workspaceFolder?: string): ProcessLaunch {
     const { root, executable } = findLanguageServer(platformRoot);
     return {
         platformRoot: root,
         executable,
-        args: [DebugAdapterSwitch, "--workspace", folderUri(workspaceFolder)],
+        args: workspaceFolder === undefined ? [DebugAdapterSwitch] : [DebugAdapterSwitch, "--workspace", folderUri(workspaceFolder)],
         cwd: path.dirname(executable),
         env: environment(root),
     };

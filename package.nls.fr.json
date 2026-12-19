@@ -5,6 +5,7 @@
   "command.restartServer.title": "Redémarrer le serveur de langage",
   "debugger.module.description": "Le nom programmatique du module qui a le point d'entrée. Omettez-le pour exécuter le seul module standard qui déclare le point d'entrée.",
   "debugger.entryPoint.description": "Le nom de la procédure par laquelle le programme commence.",
+  "debugger.program.description": "Le chemin du fichier de module où commence le programme. Sans dossier ouvert, F5 exécute le fichier de l'éditeur comme un projet à part.",
   "debugger.noDebug.description": "Exécute le programme sans le déboguer.",
   "debugger.launch.name": "Exécuter le programme (RDCore)",
   "debugger.launch.label": "RDCore : Lancer",

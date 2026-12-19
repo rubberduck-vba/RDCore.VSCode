@@ -65,6 +65,9 @@ for (const [layout, hostService] of [
         assert.equal(dap.cwd, path.dirname(server));
         assert.equal(dap.env[launch.PlatformRootEnvironmentVariable], root);
         assert.deepEqual(dap.args, [launch.DebugAdapterSwitch, "--workspace", launch.folderUri(workspace)]);
+
+        // F5 with no folder open: the adapter is told no workspace, and starts on a scratch one of its own.
+        assert.deepEqual(launch.prepareDebugAdapter(root).args, [launch.DebugAdapterSwitch]);
     });
 
     test(`the assistant tools' MCP server starts as the manifest's hostService with mcp, in its folder, told the platform root: ${layout}`, () => {

@@ -105,7 +105,10 @@ Press F5. With no `launch.json`, the extension runs the program from its entry p
 |---|---|
 | `module` | The module that has the entry point. Without it, the one standard module that declares the entry point. |
 | `entryPoint` | The procedure the program starts with: `Main` by default. |
+| `program` | The module file the program starts in. Without it, the workspace's modules. |
 | `noDebug` | Runs the program without debugging it. |
+
+With no folder open, F5 runs the file in the editor as a project of its own, from its entry point. Save a new file first: a run reads the file.
 
 An `attach` configuration (**RDCore: Attach**) brings the platform up for the workspace without running a program, and the debug console runs statements as at a prompt.
 
@@ -154,7 +157,7 @@ A release is made in one of two ways. Push the `v*` tag, and the workflow attach
 ### How it starts the platform
 
 - **Language server:** the executable that the manifest names as `langService`, under the platform root, started in its own folder with `--pipe-name <name> --workspace <folder URI> --client-process-id <pid>`, and `RDCORE_PLATFORM_ROOT` set to the platform root. The server listens on the pipe and the extension connects to it: `\\.\pipe\<name>` on Windows, a Unix domain socket in the temporary folder elsewhere.
-- **Debug adapter:** the same executable, with `--dap --workspace <folder URI>`, speaking DAP over its standard input and output.
+- **Debug adapter:** the same executable, with `--dap --workspace <folder URI>`, speaking DAP over its standard input and output. With no folder open, it is started with `--dap` alone, and runs the file a launch names as `program`.
 - **MCP server:** the executable that the manifest names as `hostService` (`rdc`), under the platform root, started in its own folder with `mcp --workspace <folder>` and `RDCORE_PLATFORM_ROOT` set to the platform root, speaking MCP over its standard input and output.
 
 ## See also

@@ -5,6 +5,7 @@
   "command.restartServer.title": "Restart the Language Server",
   "debugger.module.description": "The programmatic name of the module that has the entry point. Leave it out to run the one standard module that declares the entry point.",
   "debugger.entryPoint.description": "The name of the procedure the program starts with.",
+  "debugger.program.description": "The path of the module file the program starts in. With no folder open, F5 runs the file in the editor as a project of its own.",
   "debugger.noDebug.description": "Runs the program without debugging it.",
   "debugger.launch.name": "Run the program (RDCore)",
   "debugger.launch.label": "RDCore: Launch",

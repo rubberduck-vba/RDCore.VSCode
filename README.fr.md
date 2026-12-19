@@ -105,7 +105,10 @@ Appuyez sur F5. Sans `launch.json`, l'extension exécute le programme à partir 
 |---|---|
 | `module` | Le module qui contient le point d'entrée. Sans lui, le seul module standard qui déclare le point d'entrée. |
 | `entryPoint` | La procédure par laquelle le programme commence : `Main` par défaut. |
+| `program` | Le fichier de module où commence le programme. Sans lui, les modules de l'espace de travail. |
 | `noDebug` | Exécute le programme sans le déboguer. |
+
+Sans dossier ouvert, F5 exécute le fichier de l'éditeur comme un projet à part, à partir de son point d'entrée. Enregistrez d'abord un nouveau fichier : une exécution lit le fichier.
 
 Une configuration `attach` (**RDCore: Attach**) démarre la plateforme pour l'espace de travail sans exécuter de programme, et la console de débogage exécute des instructions comme à une invite.
 
@@ -154,7 +157,7 @@ Une publication se fait de l'une de deux façons. Poussez l'étiquette `v*`, et 
 ### Comment elle démarre la plateforme
 
 - **Serveur de langage :** l'exécutable que le manifeste nomme `langService`, sous la racine de la plateforme, démarré dans son propre dossier avec `--pipe-name <nom> --workspace <URI du dossier> --client-process-id <pid>`, et `RDCORE_PLATFORM_ROOT` réglé à la racine de la plateforme. Le serveur écoute sur le canal nommé et l'extension s'y connecte : `\\.\pipe\<nom>` sous Windows, un socket de domaine Unix dans le dossier temporaire ailleurs.
-- **Adaptateur de débogage :** le même exécutable, avec `--dap --workspace <URI du dossier>`, qui parle DAP sur son entrée et sa sortie standard.
+- **Adaptateur de débogage :** le même exécutable, avec `--dap --workspace <URI du dossier>`, qui parle DAP sur son entrée et sa sortie standard. Sans dossier ouvert, il est démarré avec `--dap` seul, et exécute le fichier qu'un lancement nomme comme `program`.
 - **Serveur MCP :** l'exécutable que le manifeste nomme `hostService` (`rdc`), sous la racine de la plateforme, démarré dans son propre dossier avec `mcp --workspace <dossier>` et `RDCORE_PLATFORM_ROOT` réglé à la racine de la plateforme, qui parle MCP sur son entrée et sa sortie standard.
 
 ## Voir aussi

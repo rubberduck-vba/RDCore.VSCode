@@ -6,5 +6,6 @@
   "No workspace is open to keep the setting {0} in.": "Aucun espace de travail n'est ouvert pour y garder le paramètre {0}.",
   "rdcore.platformRoot is not set.": "rdcore.platformRoot n'est pas défini.",
   "Open the folder of an RDCore project (.rdproj) to debug it.": "Ouvrez le dossier d'un projet RDCore (.rdproj) pour le déboguer.",
-  "Run the program (RDCore)": "Exécuter le programme (RDCore)"
+  "Run the program (RDCore)": "Exécuter le programme (RDCore)",
+  "Save the file to run it.": "Enregistrez le fichier pour l'exécuter."
 }

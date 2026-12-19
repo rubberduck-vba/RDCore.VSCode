@@ -504,6 +504,10 @@
                 "description": "%debugger.entryPoint.description%",
                 "default": "Main"
               },
+              "program": {
+                "type": "string",
+                "description": "%debugger.program.description%"
+              },
               "noDebug": {
                 "type": "boolean",
                 "description": "%debugger.noDebug.description%",
