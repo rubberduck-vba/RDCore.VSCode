@@ -30,7 +30,7 @@ Le serveur de langage dessert les modules des projets RD-VBA et VB6 : `.bas`, `.
 | Débogage | Exécution ou débogage du programme de l'espace de travail, points d'arrêt et points d'arrêt conditionnels, pas à pas, valeurs en ligne, console de débogage |
 | Outils pour l'assistant | Les outils de RDCore pour un assistant en mode agent, comme GitHub Copilot : diagnostics, symboles, définitions, références, correctifs et renommage |
 
-La coloration vient des jetons sémantiques du serveur de langage. En dessous, une petite grammaire TextMate marque les chaînes et les commentaires et rien d'autre : elle les colore avant que le serveur réponde, et indique à VS Code de ne pas apparier un guillemet ou une parenthèse tapés à l'intérieur.
+La coloration vient des jetons sémantiques du serveur de langage. En dessous, une petite grammaire TextMate marque les chaînes et les commentaires et rien d'autre : elle les colore avant que le serveur réponde, et indique à VS Code de ne pas fermer automatiquement un guillemet, une parenthèse ou un crochet tapé à l'intérieur.
 
 ## Installation
 
@@ -77,12 +77,12 @@ Pour le VBA et le VBScript, l'extension règle aussi la valeur par défaut de qu
 
 | Paramètre | Défaut pour VBA et VBScript | Effet |
 |---|---|---|
-| `editor.formatOnType` | `true` | La touche Entrée atteint le serveur de langage, qui met en forme pendant la frappe. |
-| `editor.autoClosingOvertype` | `always` | Taper un guillemet ou une parenthèse fermante passe par-dessus celui ou celle qui est là, peu importe qui l'a tapé. |
+| `editor.formatOnType` | `true` | La touche Entrée est transmise au serveur de langage, qui met en forme pendant la frappe. |
+| `editor.autoClosingOvertype` | `always` | Taper le guillemet, la parenthèse ou le crochet fermant qui suit déjà le curseur passe par-dessus, peu importe qui l'a tapé. |
 | `editor.autoClosingDelete` | `always` | La touche Retour arrière dans une paire vide efface les deux caractères, peu importe qui les a tapés. |
 | `editor.quickSuggestions` | `offWhenInlineCompletions` dans le code, les commentaires et les chaînes (le défaut de VS Code pour le code) | Les suggestions s'ouvrent pendant la frappe, dans les commentaires aussi, où les annotations sont complétées. |
 
-Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tous les langages. Pour en désactiver une, réglez-la pour le langage dans vos paramètres :
+Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tous les langages. Pour en changer une, réglez le paramètre pour le langage dans vos paramètres :
 
 ```json
 {

@@ -30,7 +30,7 @@ The language server serves the modules of RD-VBA and VB6 projects: `.bas`, `.cls
 | Debugging | Running or debugging the workspace's program, breakpoints and conditional breakpoints, stepping, inline values, the debug console |
 | Assistant tools | RDCore's tools for an assistant in agent mode, such as GitHub Copilot: diagnostics, symbols, definitions, references, fixes and rename |
 
-Highlighting comes from the language server's semantic tokens. Under them, a small TextMate grammar marks strings and comments and nothing else: it colours them before the server answers, and tells VS Code not to pair a quote or a parenthesis typed inside one.
+Highlighting comes from the language server's semantic tokens. Under them, a small TextMate grammar marks strings and comments and nothing else: it colours them before the server answers, and tells VS Code not to pair a quote, a parenthesis or a bracket typed inside one.
 
 ## Installation
 
@@ -78,11 +78,11 @@ For VBA and VBScript the extension also sets defaults for some of VS Code's own 
 | Setting | Default for VBA and VBScript | What it does |
 |---|---|---|
 | `editor.formatOnType` | `true` | Enter reaches the language server, which formats as you type. |
-| `editor.autoClosingOvertype` | `always` | Typing a closing quote or parenthesis moves past the one that is there, whoever typed it. |
+| `editor.autoClosingOvertype` | `always` | Typing a closing quote, parenthesis or bracket moves past the one that is there, whoever typed it. |
 | `editor.autoClosingDelete` | `always` | Backspace in an empty pair deletes both characters, whoever typed them. |
 | `editor.quickSuggestions` | `offWhenInlineCompletions` in code, comments and strings (VS Code's own default for code) | Suggestions open while you type, in comments too, where annotations are completed. |
 
-These defaults take precedence over the same settings set for all languages. To turn one off, set it for the language in your settings:
+These defaults take precedence over the same settings set for all languages. To change one, set it for the language in your settings:
 
 ```json
 {
