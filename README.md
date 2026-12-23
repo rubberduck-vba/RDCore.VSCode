@@ -80,8 +80,8 @@ For VBA and VBScript the extension also sets defaults for some of VS Code's own 
 | `editor.formatOnType` | `true` | Enter reaches the language server, which formats as you type. |
 | `editor.autoClosingOvertype` | `always` | Typing a closing quote or parenthesis moves past the one that is there, whoever typed it. |
 | `editor.autoClosingDelete` | `always` | Backspace in an empty pair deletes both characters, whoever typed them. |
-| `editor.quickSuggestions` | `on` in code, comments and strings | Suggestions open while you type, in comments too, where annotations are completed. |
-| `editor.wordBasedSuggestions` | `off` | The list holds no words copied from the open documents. |
+| `editor.quickSuggestions` | `on` in comments and strings, `offWhenInlineCompletions` in code (VS Code's own default) | Suggestions open while you type, in comments too, where annotations are completed. |
+| `editor.wordBasedSuggestions` | `off` | The list holds no words copied from the open documents, in code as in comments and strings. To have them back, set it to `matchingDocuments` for the language: `"[vba]": { "editor.wordBasedSuggestions": "matchingDocuments" }`. |
 
 These defaults take precedence over the same settings set for all languages. To turn one off, set it for the language in your settings:
 

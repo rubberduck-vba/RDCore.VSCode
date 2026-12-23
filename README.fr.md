@@ -80,8 +80,8 @@ Pour le VBA et le VBScript, l'extension règle aussi la valeur par défaut de qu
 | `editor.formatOnType` | `true` | La touche Entrée atteint le serveur de langage, qui met en forme pendant la frappe. |
 | `editor.autoClosingOvertype` | `always` | Taper un guillemet ou une parenthèse fermante passe par-dessus celui ou celle qui est là, peu importe qui l'a tapé. |
 | `editor.autoClosingDelete` | `always` | La touche Retour arrière dans une paire vide efface les deux caractères, peu importe qui les a tapés. |
-| `editor.quickSuggestions` | `on` dans le code, les commentaires et les chaînes | Les suggestions s'ouvrent pendant la frappe, dans les commentaires aussi, où les annotations sont complétées. |
-| `editor.wordBasedSuggestions` | `off` | La liste ne contient aucun mot repris des documents ouverts. |
+| `editor.quickSuggestions` | `on` dans les commentaires et les chaînes, `offWhenInlineCompletions` dans le code (le défaut de VS Code) | Les suggestions s'ouvrent pendant la frappe, dans les commentaires aussi, où les annotations sont complétées. |
+| `editor.wordBasedSuggestions` | `off` | La liste ne contient aucun mot repris des documents ouverts, dans le code comme dans les commentaires et les chaînes. Pour les retrouver, réglez-le à `matchingDocuments` pour le langage : `"[vba]": { "editor.wordBasedSuggestions": "matchingDocuments" }`. |
 
 Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tous les langages. Pour en désactiver une, réglez-la pour le langage dans vos paramètres :
 

@@ -83,7 +83,7 @@
         "editor.foldingImportsByDefault": true,
         "editor.formatOnType": true,
         "editor.quickSuggestions": {
-          "other": "on",
+          "other": "offWhenInlineCompletions",
           "comments": "on",
           "strings": "on"
         },
@@ -94,7 +94,7 @@
         "editor.autoClosingOvertype": "always",
         "editor.formatOnType": true,
         "editor.quickSuggestions": {
-          "other": "on",
+          "other": "offWhenInlineCompletions",
           "comments": "on",
           "strings": "on"
         },
