@@ -154,7 +154,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
      run: |
       tag=$(gh release list --repo rubberduck-vba/RDCore --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
-      asset="rdcore-${tag#v}-linux-x64.tar.gz"
+      # rdcore-linux-x64.tar.gz, or rdcore-<version>-linux-x64.tar.gz in an older release
+      asset=$(gh release view "$tag" --repo rubberduck-vba/RDCore --json assets \
+        --jq '[.assets[].name | select(startswith("rdcore-") and endswith("-linux-x64.tar.gz"))][0] // ""')
+      test -n "$asset" || { echo "::error::RDCore $tag has no archive for linux-x64"; exit 1; }
       echo "RDCore $tag: $asset"
       mkdir -p "$RUNNER_TEMP/rdcore/platform"
       cd "$RUNNER_TEMP/rdcore"

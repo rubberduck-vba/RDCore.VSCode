@@ -5,7 +5,7 @@
 #   1. prepare (ubuntu-latest): resolves the version, the "version" of package.json plus a suffix taken from the tag
 #      (v0.1.0-alpha -> alpha), the pull request (pr.<number>) or the run (ci.<run_number>); on a tag run, checks the tag is
 #      on main and the `release` environment restricts what may deploy; writes the release notes.
-#   2. package (ubuntu-latest): npm ci, the type check, the build, and vsce package, into rdcore-vscode-<version>.vsix with a
+#   2. package (ubuntu-latest): npm ci, the type check, the build, and vsce package, into rdcore-vscode.vsix with a
 #      SHA256SUMS beside it, both checked.
 #   3. publish, tag runs only, under the `release` environment: checks the tag still points at the built commit and finds
 #      its release (none, or one with no assets, drafts included), attests the build provenance of the .vsix, creates a draft
@@ -14,8 +14,8 @@
 # A manual run (workflow_dispatch) is a dry run: everything up to the package, uploaded as a short-lived workflow artifact,
 # and no release. A pull request that touches the release plumbing runs it too, and uploads nothing.
 #
-# The .vsix is named after the release's version (rdcore-vscode-0.1.0-alpha.vsix); the extension inside has the version of
-# package.json (0.1.0), as VS Code takes a version of three numbers only.
+# The .vsix has the same name at every release, so a link to it needs no edit; the extension inside has the version of
+# package.json (0.1.0 for v0.1.0-alpha), as VS Code takes a version of three numbers only.
 #
 # ── One-time setup before this works (a maintainer, before the first tag) ─────────────────────
 #   • Settings → Environments: `release`, with a deployment rule of type Tag and the pattern `v*` (a job naming a missing
@@ -187,7 +187,7 @@ jobs:
     permissions:
       contents: read
     env:
-      VSIX: rdcore-vscode-${{ needs.prepare.outputs.version }}.vsix
+      VSIX: rdcore-vscode.vsix
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -322,7 +322,7 @@ jobs:
 
       - name: Verify the assets
         env:
-          VSIX: rdcore-vscode-${{ needs.prepare.outputs.version }}.vsix
+          VSIX: rdcore-vscode.vsix
         working-directory: assets
         run: |
           sha256sum -c SHA256SUMS
