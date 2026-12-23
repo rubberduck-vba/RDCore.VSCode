@@ -185,7 +185,6 @@ A release is made in one of two ways. Push the `v*` tag, and the workflow attach
 - [Getting started with RDCore](https://rubberduck-vba.github.io/RDCore/getting-started.html): getting a platform, in the RDCore documentation
 - [RDCore](https://github.com/rubberduck-vba/RDCore): the platform, its runtime and its language server
 - [RDCore.HexIDE](https://github.com/rubberduck-vba/RDCore.HexIDE): the add-in that brings RDCore into HexIDE
-- [Issues](https://github.com/rubberduck-vba/RDCore.VSCode/issues): to report a problem
 - [Code of Conduct](https://github.com/rubberduck-vba/RDCore/blob/main/CODE_OF_CONDUCT.md)
 - [Contributing](https://github.com/rubberduck-vba/RDCore/blob/main/CONTRIBUTING.md): open to individuals under the [RDCore CLA](https://github.com/rubberduck-vba/RDCore/blob/main/CLA.md), one signature for every RDCore repository; corporate contributions are planned
 
