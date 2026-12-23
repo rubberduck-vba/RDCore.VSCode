@@ -1,0 +1,44 @@
+{
+  "name": "VBA",
+  "scopeName": "source.vba",
+  "patterns": [
+    { "include": "#string" },
+    { "include": "#bracketed-name" },
+    { "include": "#apostrophe-comment" },
+    { "include": "#rem-comment" }
+  ],
+  "repository": {
+    "string": {
+      "name": "string.quoted.double.vba",
+      "match": "\"(?:\"\"|[^\"\\n])*(\"?)",
+      "captures": {
+        "1": { "name": "punctuation.definition.string.end.vba" }
+      }
+    },
+    "bracketed-name": {
+      "match": "\\[[^\\]\\n]*\\]"
+    },
+    "apostrophe-comment": {
+      "name": "comment.line.apostrophe.vba",
+      "begin": "'",
+      "end": "\\n",
+      "patterns": [
+        { "include": "#continuation" }
+      ]
+    },
+    "rem-comment": {
+      "begin": "(?:^[ \\t]*(?:[0-9]+[ \\t]+)?|:[ \\t]*|(?<![A-Za-z0-9_.])(?:[Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee])[ \\t]+)([Rr][Ee][Mm])(?=[ \\t\\n])",
+      "beginCaptures": {
+        "1": { "name": "comment.line.rem.vba" }
+      },
+      "contentName": "comment.line.rem.vba",
+      "end": "\\n",
+      "patterns": [
+        { "include": "#continuation" }
+      ]
+    },
+    "continuation": {
+      "match": "[ \\t]_[ \\t]*\\n"
+    }
+  }
+}

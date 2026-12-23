@@ -30,7 +30,7 @@ The language server serves the modules of RD-VBA and VB6 projects: `.bas`, `.cls
 | Debugging | Running or debugging the workspace's program, breakpoints and conditional breakpoints, stepping, inline values, the debug console |
 | Assistant tools | RDCore's tools for an assistant in agent mode, such as GitHub Copilot: diagnostics, symbols, definitions, references, fixes and rename |
 
-Highlighting comes from the language server's semantic tokens: the extension has no TextMate grammar.
+Highlighting comes from the language server's semantic tokens. Under them, a small TextMate grammar marks strings and comments and nothing else: it colours them before the server answers, and tells VS Code not to pair a quote, a parenthesis or a bracket typed inside one.
 
 ## Installation
 
@@ -72,6 +72,24 @@ The platform root is the folder of an extracted release archive, a version that 
 When the setting is missing, or the folder is not a platform, the extension says so, with a button that opens the setting. A change to the setting restarts the language server, and the **RDCore: Restart the Language Server** command restarts it at any time.
 
 The platform's own settings are in VS Code's settings too, under **RDCore**, in categories: Server, Formatting, Analysis, Inlay hints, and Diagnostics for the diagnostics extension. A change applies at once, without a restart, and the platform reads only what you set: a setting you leave alone keeps the platform's value. A folder's settings take precedence over the workspace's, which take precedence over yours. The quick fixes that turn a diagnostic off add its code to `rdcore.analysis.disabledDiagnostics`, in your settings or in the workspace's.
+
+For VBA and VBScript the extension also sets defaults for some of VS Code's own settings:
+
+| Setting | Default for VBA and VBScript | What it does |
+|---|---|---|
+| `editor.formatOnType` | `true` | Enter reaches the language server, which formats as you type. |
+| `editor.autoClosingOvertype` | `always` | Typing a closing quote, parenthesis or bracket moves past the one that is there, whoever typed it. |
+| `editor.autoClosingDelete` | `always` | Backspace in an empty pair deletes both characters, whoever typed them. |
+| `editor.quickSuggestions` | `offWhenInlineCompletions` in code, comments and strings (VS Code's own default for code) | Suggestions open while you type, in comments too, where annotations are completed. |
+
+These defaults take precedence over the same settings set for all languages. To change one, set it for the language in your settings:
+
+```json
+{
+  "[vba]": { "editor.formatOnType": false },
+  "[vbscript]": { "editor.formatOnType": false }
+}
+```
 
 ## Opening a workspace
 

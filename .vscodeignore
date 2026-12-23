@@ -1,6 +1,7 @@
 **
 !dist/extension.js
 !language-configuration.json
+!syntaxes/**
 !package.json
 !package.nls.json
 !package.nls.fr.json
