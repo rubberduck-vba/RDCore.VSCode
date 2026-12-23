@@ -6,10 +6,12 @@ Built from commit [`{SHORT}`]({REPOSITORY}/commit/{COMMIT}) by [this workflow ru
 
 | File | What it is |
 |---|---|
-| `rdcore-vscode-{VERSION}.vsix` | The extension |
+| `rdcore-vscode.vsix` | The extension |
 | `SHA256SUMS` | The checksum of the `.vsix` |
 
 VS Code shows the extension's version without the release's suffix.
+
+Every release uses the same file names: download into an empty folder, and run the commands below there.
 
 ### Requirements
 
@@ -18,7 +20,7 @@ VS Code shows the extension's version without the release's suffix.
 
 ### Installing
 
-- In VS Code, run **Extensions: Install from VSIX...** from the Command Palette and pick the file, or run `code --install-extension rdcore-vscode-{VERSION}.vsix`.
+- In VS Code, run **Extensions: Install from VSIX...** from the Command Palette and pick the file, or run `code --install-extension rdcore-vscode.vsix`.
 - Set `rdcore.platformRoot` to the platform root: the folder of the platform's `rdcore.json` manifest.
 - Open the folder of an RDCore project: the folder that has the `.rdproj` file.
 
@@ -28,7 +30,7 @@ The [README]({REPOSITORY}#readme) covers the settings, the workspace and debuggi
 
 ```sh
 sha256sum -c SHA256SUMS
-gh attestation verify rdcore-vscode-{VERSION}.vsix -R {REPO} --signer-workflow {REPO}/.github/workflows/release.yml --source-ref {GITREF}
+gh attestation verify rdcore-vscode.vsix -R {REPO} --signer-workflow {REPO}/.github/workflows/release.yml --source-ref {GITREF}
 ```
 
 On macOS, `shasum -a 256 -c SHA256SUMS` checks the sum.
