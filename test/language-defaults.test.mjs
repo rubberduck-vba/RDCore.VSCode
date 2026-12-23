@@ -17,6 +17,15 @@ test("VBA and VBScript have format on type on, and type over and delete a pair w
     }
 });
 
+test("VBA and VBScript have suggestions open in comments and strings as in code, and none made of the document's words", () => {
+    for (const language of ["vba", "vbscript"]) {
+        const defaults = contributes.configurationDefaults[`[${language}]`];
+
+        assert.deepEqual(defaults["editor.quickSuggestions"], { other: "on", comments: "on", strings: "on" }, language);
+        assert.equal(defaults["editor.wordBasedSuggestions"], "off", language);
+    }
+});
+
 test("no pair closes inside a string or a comment", () => {
     for (const pair of json("language-configuration.json").autoClosingPairs) {
         assert.deepEqual(pair.notIn, ["string", "comment"], pair.open);

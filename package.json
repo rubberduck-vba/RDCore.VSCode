@@ -81,12 +81,24 @@
         "editor.autoClosingDelete": "always",
         "editor.autoClosingOvertype": "always",
         "editor.foldingImportsByDefault": true,
-        "editor.formatOnType": true
+        "editor.formatOnType": true,
+        "editor.quickSuggestions": {
+          "other": "on",
+          "comments": "on",
+          "strings": "on"
+        },
+        "editor.wordBasedSuggestions": "off"
       },
       "[vbscript]": {
         "editor.autoClosingDelete": "always",
         "editor.autoClosingOvertype": "always",
-        "editor.formatOnType": true
+        "editor.formatOnType": true,
+        "editor.quickSuggestions": {
+          "other": "on",
+          "comments": "on",
+          "strings": "on"
+        },
+        "editor.wordBasedSuggestions": "off"
       }
     },
     "configuration": [

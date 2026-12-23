@@ -73,13 +73,15 @@ When the setting is missing, or the folder is not a platform, the extension says
 
 The platform's own settings are in VS Code's settings too, under **RDCore**, in categories: Server, Formatting, Analysis, Inlay hints, and Diagnostics for the diagnostics extension. A change applies at once, without a restart, and the platform reads only what you set: a setting you leave alone keeps the platform's value. A folder's settings take precedence over the workspace's, which take precedence over yours. The quick fixes that turn a diagnostic off add its code to `rdcore.analysis.disabledDiagnostics`, in your settings or in the workspace's.
 
-For VBA and VBScript the extension also sets defaults for three of VS Code's own settings:
+For VBA and VBScript the extension also sets defaults for some of VS Code's own settings:
 
 | Setting | Default for VBA and VBScript | What it does |
 |---|---|---|
 | `editor.formatOnType` | `true` | Enter reaches the language server, which formats as you type. |
 | `editor.autoClosingOvertype` | `always` | Typing a closing quote or parenthesis moves past the one that is there, whoever typed it. |
 | `editor.autoClosingDelete` | `always` | Backspace in an empty pair deletes both characters, whoever typed them. |
+| `editor.quickSuggestions` | `on` in code, comments and strings | Suggestions open while you type, in comments too, where annotations are completed. |
+| `editor.wordBasedSuggestions` | `off` | The list holds no words copied from the open documents. |
 
 These defaults take precedence over the same settings set for all languages. To turn one off, set it for the language in your settings:
 

@@ -73,13 +73,15 @@ Quand le paramètre est absent, ou que le dossier n'est pas une plateforme, l'ex
 
 Les paramètres de la plateforme sont aussi dans les paramètres de VS Code, sous **RDCore**, en catégories : Serveur, Mise en forme, Analyse, Indications dans le code, et Diagnostics pour l'extension de diagnostics. Un changement s'applique tout de suite, sans redémarrage, et la plateforme ne lit que ce que vous avez réglé : un paramètre que vous laissez tel quel garde la valeur de la plateforme. Les paramètres d'un dossier l'emportent sur ceux de l'espace de travail, qui l'emportent sur les vôtres. Les correctifs rapides qui désactivent un diagnostic ajoutent son code à `rdcore.analysis.disabledDiagnostics`, dans vos paramètres ou dans ceux de l'espace de travail.
 
-Pour le VBA et le VBScript, l'extension règle aussi la valeur par défaut de trois paramètres de VS Code :
+Pour le VBA et le VBScript, l'extension règle aussi la valeur par défaut de quelques paramètres de VS Code :
 
 | Paramètre | Défaut pour VBA et VBScript | Effet |
 |---|---|---|
 | `editor.formatOnType` | `true` | La touche Entrée atteint le serveur de langage, qui met en forme pendant la frappe. |
 | `editor.autoClosingOvertype` | `always` | Taper un guillemet ou une parenthèse fermante passe par-dessus celui ou celle qui est là, peu importe qui l'a tapé. |
 | `editor.autoClosingDelete` | `always` | La touche Retour arrière dans une paire vide efface les deux caractères, peu importe qui les a tapés. |
+| `editor.quickSuggestions` | `on` dans le code, les commentaires et les chaînes | Les suggestions s'ouvrent pendant la frappe, dans les commentaires aussi, où les annotations sont complétées. |
+| `editor.wordBasedSuggestions` | `off` | La liste ne contient aucun mot repris des documents ouverts. |
 
 Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tous les langages. Pour en désactiver une, réglez-la pour le langage dans vos paramètres :
 
