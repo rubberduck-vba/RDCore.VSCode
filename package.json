@@ -66,7 +66,15 @@
         "*.vbs": "vbscript"
       },
       "[vba]": {
-        "editor.foldingImportsByDefault": true
+        "editor.autoClosingDelete": "always",
+        "editor.autoClosingOvertype": "always",
+        "editor.foldingImportsByDefault": true,
+        "editor.formatOnType": true
+      },
+      "[vbscript]": {
+        "editor.autoClosingDelete": "always",
+        "editor.autoClosingOvertype": "always",
+        "editor.formatOnType": true
       }
     },
     "configuration": [
