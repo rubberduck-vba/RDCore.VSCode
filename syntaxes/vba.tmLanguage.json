@@ -12,7 +12,7 @@
       "name": "string.quoted.double.vba",
       "match": "\"(?:\"\"|[^\"\\n])*(\"?)",
       "captures": {
-        "1": { "name": "meta.embedded.punctuation.definition.string.end.vba" }
+        "1": { "name": "punctuation.definition.string.end.vba" }
       }
     },
     "bracketed-name": {

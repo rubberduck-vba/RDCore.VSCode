@@ -63,12 +63,18 @@
       {
         "language": "vba",
         "scopeName": "source.vba",
-        "path": "./syntaxes/vba.tmLanguage.json"
+        "path": "./syntaxes/vba.tmLanguage.json",
+        "tokenTypes": {
+          "punctuation.definition.string.end.vba": "other"
+        }
       },
       {
         "language": "vbscript",
         "scopeName": "source.vbscript",
-        "path": "./syntaxes/vbscript.tmLanguage.json"
+        "path": "./syntaxes/vbscript.tmLanguage.json",
+        "tokenTypes": {
+          "punctuation.definition.string.end.vba": "other"
+        }
       }
     ],
     "configurationDefaults": {
@@ -84,10 +90,9 @@
         "editor.formatOnType": true,
         "editor.quickSuggestions": {
           "other": "offWhenInlineCompletions",
-          "comments": "on",
-          "strings": "on"
-        },
-        "editor.wordBasedSuggestions": "off"
+          "comments": "offWhenInlineCompletions",
+          "strings": "offWhenInlineCompletions"
+        }
       },
       "[vbscript]": {
         "editor.autoClosingDelete": "always",
@@ -95,10 +100,9 @@
         "editor.formatOnType": true,
         "editor.quickSuggestions": {
           "other": "offWhenInlineCompletions",
-          "comments": "on",
-          "strings": "on"
-        },
-        "editor.wordBasedSuggestions": "off"
+          "comments": "offWhenInlineCompletions",
+          "strings": "offWhenInlineCompletions"
+        }
       }
     },
     "configuration": [

@@ -1,7 +1,7 @@
 // The grammars mark strings and comments, which decides where VS Code pairs a quote or a parenthesis (test/textmate.mjs): node --test test/
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { masksOf, pairsAt } from "./textmate.mjs";
+import { masksOf, pairsAt, scopesOf } from "./textmate.mjs";
 
 // each row is lines of code, each with the mask under it: s a string, c a comment, . anything else. A string's closing quote is code.
 function check(scopeName, rows) {
@@ -114,6 +114,16 @@ test("in VBScript a comment ends with its line, whatever ends it", () => {
          [`x = "d"`,
           `....ss.`]],
     ]);
+});
+
+test("a string's closing quote is in the string's scope, which colours it, while VS Code reads it as code", () => {
+    for (const [scopeName, line] of [["source.vba", `"a"`], ["source.vbscript", `"a"`]]) {
+        const [scopes] = scopesOf(scopeName, [line]);
+
+        assert.ok(scopes[2].includes("string.quoted.double.vba"), scopeName);
+        assert.ok(!scopes[2].some(scope => scope.startsWith("meta.embedded")), scopeName);
+        assert.deepEqual(masksOf(scopeName, [line]), ["ss."], scopeName);
+    }
 });
 
 test("a pair closes in code and not inside a string or a comment", () => {

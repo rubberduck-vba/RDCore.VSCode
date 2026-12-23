@@ -2,6 +2,7 @@
 // by match and begin/end rules, captures, contentName and includes. The grammars keep to patterns both engines read the same.
 import * as fs from "node:fs";
 
+const contributed = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).contributes.grammars;
 const load = name => JSON.parse(fs.readFileSync(new URL(`../syntaxes/${name}.tmLanguage.json`, import.meta.url), "utf8"));
 const grammars = Object.fromEntries(["vba", "vbscript"].map(load).map(grammar => [grammar.scopeName, grammar]));
 
@@ -29,7 +30,7 @@ export function scopesOf(scopeName, lines) {
     const open = [];
     return lines.map(line => {
         const text = `${line}\n`;
-        const scopes = Array.from(text, () => [scopeName]);
+        const scopes = Array.from({ length: text.length }, () => [scopeName]);
         const mark = (start, end, name) => {
             for (let index = start; name && index < end; index++) {
                 scopes[index].push(name);
@@ -83,16 +84,18 @@ export function scopesOf(scopeName, lines) {
     });
 }
 
-// what VS Code reads a character as, for autoClosingPairs' notIn: the innermost scope that says.
-export function kindOf(scopes) {
-    const kinds = scopes.map(scope => /\b(comment|string|meta\.embedded)\b/.exec(scope)?.[1]).filter(Boolean);
+// what VS Code reads a character as, for autoClosingPairs' notIn: the innermost scope that says, by its name or by the grammar's tokenTypes in
+// package.json.
+export function kindOf(scopeName, scopes) {
+    const { tokenTypes = {} } = contributed.find(grammar => grammar.scopeName === scopeName);
+    const kinds = scopes.map(scope => tokenTypes[scope] ?? /\b(comment|string)\b/.exec(scope)?.[1]).filter(Boolean);
     const kind = kinds.at(-1);
     return kind === "string" ? "s" : kind === "comment" ? "c" : ".";
 }
 
 // a line of s (string), c (comment) and . (code) for each line, one for each character.
 export const masksOf = (scopeName, lines) =>
-    scopesOf(scopeName, lines).map((scopes, index) => scopes.slice(0, lines[index].length).map(kindOf).join(""));
+    scopesOf(scopeName, lines).map((scopes, index) => scopes.slice(0, lines[index].length).map(character => kindOf(scopeName, character)).join(""));
 
 // whether VS Code closes a pair that notIn keeps out of strings and comments, typed at ‸: neither the character left of the caret nor a neutral
 // one typed there may be a string's or a comment's (StandardAutoClosingPairConditional).

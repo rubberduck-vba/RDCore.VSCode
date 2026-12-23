@@ -17,12 +17,11 @@ test("VBA and VBScript have format on type on, and type over and delete a pair w
     }
 });
 
-test("VBA and VBScript have suggestions open in comments and strings, VS Code's own default in code, and none made of the document's words", () => {
+test("VBA and VBScript have suggestions open in comments and strings as they do in code", () => {
     for (const language of ["vba", "vbscript"]) {
         const defaults = contributes.configurationDefaults[`[${language}]`];
 
-        assert.deepEqual(defaults["editor.quickSuggestions"], { other: "offWhenInlineCompletions", comments: "on", strings: "on" }, language);
-        assert.equal(defaults["editor.wordBasedSuggestions"], "off", language);
+        assert.deepEqual(defaults["editor.quickSuggestions"], { other: "offWhenInlineCompletions", comments: "offWhenInlineCompletions", strings: "offWhenInlineCompletions" }, language);
     }
 });
 
