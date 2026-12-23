@@ -11,6 +11,8 @@ Built from commit [`{SHORT}`]({REPOSITORY}/commit/{COMMIT}) by [this workflow ru
 
 VS Code shows the extension's version without the release's suffix.
 
+Every release uses the same file names: download into an empty folder, and run the commands below there.
+
 ### Requirements
 
 - **An RDCore platform:** a release from [RDCore's releases](https://github.com/rubberduck-vba/RDCore/releases), or a platform built from source, with the .NET runtime that platform needs.

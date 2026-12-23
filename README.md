@@ -44,9 +44,9 @@ The extension is published as **alpha** [prereleases](https://github.com/rubberd
 
 ### Installing
 
-Download the extension's `.vsix` file, `rdcore-vscode.vsix`, from the [releases](https://github.com/rubberduck-vba/RDCore.VSCode/releases). `SHA256SUMS` beside it lets you check the download.
+Download the extension's `.vsix` file, `rdcore-vscode.vsix`, from the [releases](https://github.com/rubberduck-vba/RDCore.VSCode/releases). `SHA256SUMS` beside it lets you check the download. Every release uses the same file names, so download into an empty folder.
 
-Then, in VS Code, run **Extensions: Install from VSIX...** from the Command Palette and pick the file, or run:
+Then, in VS Code, run **Extensions: Install from VSIX...** from the Command Palette and pick the file, or run this in the folder you downloaded it to:
 
 ```powershell
 code --install-extension rdcore-vscode.vsix

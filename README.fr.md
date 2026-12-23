@@ -44,9 +44,9 @@ L'extension est publiée en [préversions](https://github.com/rubberduck-vba/RDC
 
 ### Installer l'extension
 
-Téléchargez le fichier `.vsix` de l'extension, `rdcore-vscode.vsix`, depuis les [publications](https://github.com/rubberduck-vba/RDCore.VSCode/releases). Le fichier `SHA256SUMS` qui l'accompagne permet de vérifier le téléchargement.
+Téléchargez le fichier `.vsix` de l'extension, `rdcore-vscode.vsix`, depuis les [publications](https://github.com/rubberduck-vba/RDCore.VSCode/releases). Le fichier `SHA256SUMS` qui l'accompagne permet de vérifier le téléchargement. Les noms de fichiers sont les mêmes à chaque version : téléchargez dans un dossier vide.
 
-Ensuite, dans VS Code, lancez **Extensions: Install from VSIX...** depuis la palette de commandes et choisissez le fichier, ou exécutez :
+Ensuite, dans VS Code, lancez **Extensions: Install from VSIX...** depuis la palette de commandes et choisissez le fichier, ou exécutez ceci dans le dossier où vous l'avez téléchargé :
 
 ```powershell
 code --install-extension rdcore-vscode.vsix
