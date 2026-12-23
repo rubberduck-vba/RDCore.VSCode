@@ -1,0 +1,22 @@
+{
+  "name": "VBScript",
+  "scopeName": "source.vbscript",
+  "patterns": [
+    { "include": "source.vba#string" },
+    { "include": "source.vba#bracketed-name" },
+    { "include": "#apostrophe-comment" },
+    { "include": "#rem-comment" }
+  ],
+  "repository": {
+    "apostrophe-comment": {
+      "name": "comment.line.apostrophe.vbscript",
+      "match": "'[^\\n]*"
+    },
+    "rem-comment": {
+      "match": "(?:^[ \\t]*|:[ \\t]*|(?<![A-Za-z0-9_.])(?:[Tt][Hh][Ee][Nn]|[Ee][Ll][Ss][Ee])[ \\t]+)([Rr][Ee][Mm](?:[ \\t][^\\n]*)?)(?=\\n)",
+      "captures": {
+        "1": { "name": "comment.line.rem.vbscript" }
+      }
+    }
+  }
+}

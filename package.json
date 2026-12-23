@@ -59,6 +59,18 @@
         "configuration": "./language-configuration.json"
       }
     ],
+    "grammars": [
+      {
+        "language": "vba",
+        "scopeName": "source.vba",
+        "path": "./syntaxes/vba.tmLanguage.json"
+      },
+      {
+        "language": "vbscript",
+        "scopeName": "source.vbscript",
+        "path": "./syntaxes/vbscript.tmLanguage.json"
+      }
+    ],
     "configurationDefaults": {
       "files.associations": {
         "*.bas": "vba",
