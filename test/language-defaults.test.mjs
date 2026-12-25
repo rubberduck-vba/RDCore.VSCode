@@ -25,6 +25,15 @@ test("VBA and VBScript have suggestions open in comments and strings as they do 
     }
 });
 
+test("VBA and VBScript files open in the encoding they are written in, UTF-8 or Windows-1252, so that saving one keeps its accented letters", () => {
+    for (const language of ["vba", "vbscript"]) {
+        const defaults = contributes.configurationDefaults[`[${language}]`];
+
+        assert.equal(defaults["files.autoGuessEncoding"], true, language);
+        assert.deepEqual(defaults["files.candidateGuessEncodings"], ["utf8", "windows1252"], language);
+    }
+});
+
 test("no pair closes inside a string or a comment", () => {
     for (const pair of json("language-configuration.json").autoClosingPairs) {
         assert.deepEqual(pair.notIn, ["string", "comment"], pair.open);

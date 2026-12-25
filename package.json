@@ -92,7 +92,12 @@
           "other": "offWhenInlineCompletions",
           "comments": "offWhenInlineCompletions",
           "strings": "offWhenInlineCompletions"
-        }
+        },
+        "files.autoGuessEncoding": true,
+        "files.candidateGuessEncodings": [
+          "utf8",
+          "windows1252"
+        ]
       },
       "[vbscript]": {
         "editor.autoClosingDelete": "always",
@@ -102,7 +107,12 @@
           "other": "offWhenInlineCompletions",
           "comments": "offWhenInlineCompletions",
           "strings": "offWhenInlineCompletions"
-        }
+        },
+        "files.autoGuessEncoding": true,
+        "files.candidateGuessEncodings": [
+          "utf8",
+          "windows1252"
+        ]
       }
     },
     "configuration": [

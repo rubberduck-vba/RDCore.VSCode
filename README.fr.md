@@ -81,6 +81,7 @@ Pour le VBA et le VBScript, l'extension règle aussi la valeur par défaut de qu
 | `editor.autoClosingOvertype` | `always` | Taper le guillemet, la parenthèse ou le crochet fermant qui suit déjà le curseur passe par-dessus, peu importe qui l'a tapé. |
 | `editor.autoClosingDelete` | `always` | La touche Retour arrière dans une paire vide efface les deux caractères, peu importe qui les a tapés. |
 | `editor.quickSuggestions` | `offWhenInlineCompletions` dans le code, les commentaires et les chaînes (le défaut de VS Code pour le code) | Les suggestions s'ouvrent pendant la frappe, dans les commentaires aussi, où les annotations sont complétées. |
+| `files.autoGuessEncoding`, `files.candidateGuessEncodings` | `true`, et `utf8` puis `windows1252` | Un module s'ouvre dans l'encodage où il est écrit, UTF-8 ou Windows-1252 (celui qu'écrivent l'IDE de Visual Basic 6.0 et Excel dans les langues occidentales), et il est enregistré dans le même. |
 
 Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tous les langages. Pour en changer une, réglez le paramètre pour le langage dans vos paramètres :
 
