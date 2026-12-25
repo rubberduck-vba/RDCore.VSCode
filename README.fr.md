@@ -81,7 +81,7 @@ Pour le VBA et le VBScript, l'extension règle aussi la valeur par défaut de qu
 | `editor.autoClosingOvertype` | `always` | Taper le guillemet, la parenthèse ou le crochet fermant qui suit déjà le curseur passe par-dessus, peu importe qui l'a tapé. |
 | `editor.autoClosingDelete` | `always` | La touche Retour arrière dans une paire vide efface les deux caractères, peu importe qui les a tapés. |
 | `editor.quickSuggestions` | `offWhenInlineCompletions` dans le code, les commentaires et les chaînes (le défaut de VS Code pour le code) | Les suggestions s'ouvrent pendant la frappe, dans les commentaires aussi, où les annotations sont complétées. |
-| `files.autoGuessEncoding`, `files.candidateGuessEncodings` | `true`, et `utf8` puis `windows1252` | Un module s'ouvre dans l'encodage où il est écrit, UTF-8 ou Windows-1252 (celui qu'écrivent l'IDE de Visual Basic 6.0 et Excel dans les langues occidentales), et il est enregistré dans le même. |
+| `files.autoGuessEncoding`, `files.candidateGuessEncodings` | `true`, et `utf8` puis `windows1252` | VS Code devine, à partir des 64 premiers Ko, si un module est en UTF-8 ou en Windows-1252 (ce qu'écrivent l'IDE de Visual Basic 6.0 et Excel dans les langues occidentales), et l'enregistre dans l'encodage où il l'a ouvert. Un module sans lettre accentuée s'ouvre en UTF-8. |
 
 Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tous les langages. Pour en changer une, réglez le paramètre pour le langage dans vos paramètres :
 
@@ -92,7 +92,7 @@ Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tou
 }
 ```
 
-Si vos fichiers sont dans un autre encodage, `files.encoding` ne suffit plus à le choisir, parce que l'encodage deviné l'emporte. L'extension vous le signale et vous propose de garder le vôtre. Pour le faire vous-même, réglez `files.autoGuessEncoding` à `false` pour `[vba]` et `[vbscript]`, puis fermez et rouvrez les fichiers ouverts.
+Si vos fichiers sont dans un autre encodage, `files.encoding` ne suffit plus à le choisir, parce que l'encodage deviné l'emporte. Quand vos paramètres choisissent un autre encodage, l'extension vous le signale et vous propose de le garder. Pour le faire vous-même, réglez `files.autoGuessEncoding` à `false` pour `[vba]` et `[vbscript]`, puis fermez et rouvrez les fichiers ouverts.
 
 ## Ouvrir un espace de travail
 

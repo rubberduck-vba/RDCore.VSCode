@@ -8,6 +8,6 @@
   "Open the folder of an RDCore project (.rdproj) to debug it.": "Ouvrez le dossier d'un projet RDCore (.rdproj) pour le déboguer.",
   "Run the program (RDCore)": "Exécuter le programme (RDCore)",
   "Keep My Encoding": "Garder mon encodage",
-  "RDCore: your encoding settings no longer apply to VBA and VBScript files, which now open as UTF-8 or Windows-1252. Saving a file that opened in the wrong encoding can damage its text. Keep your encoding before you edit, then close and reopen the files that are open.": "RDCore : vos paramètres d'encodage ne s'appliquent plus aux fichiers VBA et VBScript, qui s'ouvrent maintenant en UTF-8 ou en Windows-1252. Enregistrer un fichier ouvert dans le mauvais encodage peut abîmer son texte. Gardez votre encodage avant de modifier un fichier, puis fermez et rouvrez les fichiers ouverts.",
+  "RDCore: your encoding settings don't apply to VBA and VBScript files, which open as UTF-8 or Windows-1252. Saving a file that opened in the wrong encoding can damage its text. Keep your encoding before you edit, then close and reopen the files that are open.": "RDCore : vos paramètres d'encodage ne s'appliquent pas aux fichiers VBA et VBScript, qui s'ouvrent en UTF-8 ou en Windows-1252. Enregistrer un fichier ouvert dans le mauvais encodage peut abîmer son texte. Gardez votre encodage avant de modifier un fichier, puis fermez et rouvrez les fichiers ouverts.",
   "Save the file to run it.": "Enregistrez le fichier pour l'exécuter."
 }

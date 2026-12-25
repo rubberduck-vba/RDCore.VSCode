@@ -149,7 +149,8 @@ const EncodingsRead = ["utf8", "utf8bom", "windows1252"];
 
 /**
  * The setting that keeps what a user chose for the encoding of their files of a language, when the extension's defaults for it (guess between UTF-8
- * and Windows-1252) win over that choice: undefined when the defaults read what they chose, or when they set the candidates for the language, or no guess, themself.
+ * and Windows-1252) win over that choice. Undefined when the defaults read the encodings the
+ * user chose, or when the user set their own candidates, or no guess, for the language.
  */
 export function encodingToKeep(
     encoding: InspectedValue<string> | undefined,

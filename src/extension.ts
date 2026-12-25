@@ -119,7 +119,7 @@ async function offerToKeepEncoding(): Promise<void> {
     }
 
     const keepIt = vscode.l10n.t("Keep My Encoding");
-    const message = vscode.l10n.t("RDCore: your encoding settings no longer apply to VBA and VBScript files, which now open as UTF-8 or Windows-1252. Saving a file that opened in the wrong encoding can damage its text. Keep your encoding before you edit, then close and reopen the files that are open.");
+    const message = vscode.l10n.t("RDCore: your encoding settings don't apply to VBA and VBScript files, which open as UTF-8 or Windows-1252. Saving a file that opened in the wrong encoding can damage its text. Keep your encoding before you edit, then close and reopen the files that are open.");
     if ((await vscode.window.showWarningMessage(message, keepIt)) !== keepIt) {
         return;
     }

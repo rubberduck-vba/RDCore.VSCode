@@ -81,7 +81,7 @@ For VBA and VBScript the extension also sets defaults for some of VS Code's own 
 | `editor.autoClosingOvertype` | `always` | Typing a closing quote, parenthesis or bracket moves past the one that is there, whoever typed it. |
 | `editor.autoClosingDelete` | `always` | Backspace in an empty pair deletes both characters, whoever typed them. |
 | `editor.quickSuggestions` | `offWhenInlineCompletions` in code, comments and strings (VS Code's own default for code) | Suggestions open while you type, in comments too, where annotations are completed. |
-| `files.autoGuessEncoding`, `files.candidateGuessEncodings` | `true`, and `utf8` then `windows1252` | A module opens in the encoding it is written in, UTF-8 or Windows-1252 (the one the Visual Basic 6.0 IDE and Excel write in Western languages), and is saved in it. |
+| `files.autoGuessEncoding`, `files.candidateGuessEncodings` | `true`, and `utf8` then `windows1252` | VS Code guesses from the first 64 KB whether a module is UTF-8 or Windows-1252 (what the Visual Basic 6.0 IDE and Excel write in Western languages), and saves it in the encoding it opened it in. A module with no accented letters opens as UTF-8. |
 
 These defaults take precedence over the same settings set for all languages. To change one, set it for the language in your settings:
 
@@ -92,7 +92,7 @@ These defaults take precedence over the same settings set for all languages. To 
 }
 ```
 
-If your files are in another encoding, `files.encoding` alone no longer decides for them, because the guess wins over it. The extension tells you so and offers to keep your encoding. To do it yourself, set `files.autoGuessEncoding` to `false` for `[vba]` and `[vbscript]`, then close and reopen the files that are open.
+If your files are in another encoding, `files.encoding` alone no longer decides for them, because the guess wins over it. When your settings choose another encoding, the extension tells you so and offers to keep it. To do it yourself, set `files.autoGuessEncoding` to `false` for `[vba]` and `[vbscript]`, then close and reopen the files that are open.
 
 ## Opening a workspace
 
