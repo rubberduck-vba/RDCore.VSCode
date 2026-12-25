@@ -124,6 +124,72 @@ function mergeInto(target: Record<string, unknown>, set: unknown, excluded: read
     }
 }
 
+/** Where a value of one of VS Code's settings is set: the user's settings, the workspace's, or a folder's of a workspace of several. */
+export type SettingLevel = "user" | "workspace" | "folder";
+
+/** What VS Code's inspect() says of a setting for a language: its value at each level, for all languages and for that one. Its defaults are left out. */
+export interface InspectedValue<T> {
+    globalValue?: T;
+    workspaceValue?: T;
+    workspaceFolderValue?: T;
+    globalLanguageValue?: T;
+    workspaceLanguageValue?: T;
+    workspaceFolderLanguageValue?: T;
+}
+
+/** The setting that gives a user's own encoding settings back to their files of a language: what to write for the language, and at which level. */
+export interface EncodingToKeep {
+    key: "files.autoGuessEncoding" | "files.candidateGuessEncodings";
+    value: boolean | string[];
+    level: SettingLevel;
+}
+
+// the encodings the extension's own defaults read (package.json configurationDefaults): utf8bom is known by its mark.
+const EncodingsRead = ["utf8", "utf8bom", "windows1252"];
+
+/**
+ * The setting that keeps what a user chose for the encoding of their files of a language, when the extension's defaults for it (guess between UTF-8
+ * and Windows-1252) win over that choice: undefined when the defaults read what they chose, or when they set the guess for the language themself.
+ */
+export function encodingToKeep(
+    encoding: InspectedValue<string> | undefined,
+    autoGuess: InspectedValue<boolean> | undefined,
+    candidates: InspectedValue<string[]> | undefined,
+): EncodingToKeep | undefined {
+    if (languageValueOf(autoGuess) || languageValueOf(candidates)) {
+        return undefined;
+    }
+
+    const isTheirs = (name: string) => !EncodingsRead.includes(name);
+    const guess = valueOf(autoGuess);
+    if (guess?.value === true) {
+        // VS Code guessed for them already, among the candidates they set, or among all the encodings it knows.
+        const among = valueOf(candidates);
+        return among?.value.length && !among.value.some(isTheirs)
+            ? undefined
+            : { key: "files.candidateGuessEncodings", value: among?.value ?? [], level: among?.level ?? guess.level };
+    }
+
+    const chosen = languageValueOf(encoding) ?? valueOf(encoding);
+    return chosen && isTheirs(chosen.value) ? { key: "files.autoGuessEncoding", value: false, level: chosen.level } : undefined;
+}
+
+// the value VS Code takes of those set for the language, or for all languages: the folder's, else the workspace's, else the user's.
+function languageValueOf<T>(inspected: InspectedValue<T> | undefined): { value: T; level: SettingLevel } | undefined {
+    return firstSet(inspected?.workspaceFolderLanguageValue, inspected?.workspaceLanguageValue, inspected?.globalLanguageValue);
+}
+
+function valueOf<T>(inspected: InspectedValue<T> | undefined): { value: T; level: SettingLevel } | undefined {
+    return firstSet(inspected?.workspaceFolderValue, inspected?.workspaceValue, inspected?.globalValue);
+}
+
+function firstSet<T>(folder: T | undefined, workspace: T | undefined, user: T | undefined): { value: T; level: SettingLevel } | undefined {
+    return folder !== undefined ? { value: folder, level: "folder" }
+        : workspace !== undefined ? { value: workspace, level: "workspace" }
+        : user !== undefined ? { value: user, level: "user" }
+        : undefined;
+}
+
 /** The key VS Code keeps a setting of the platform under (Analysis.DisabledDiagnostics), as the extension contributes it: the server reads it in any case. */
 export function contributedKeyOf(key: string, contributed: readonly ContributedSetting[]): string | undefined {
     const wanted = `${SettingsSection}.${key}`.toLowerCase();

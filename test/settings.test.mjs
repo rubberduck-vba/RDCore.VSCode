@@ -158,3 +158,38 @@ test("package.json and its texts are what the platform's settings make them", ()
     const keys = settings.contributedSettings(packageJson).map(setting => setting.key);
     assert.ok(keys.includes("rdcore.inlayHints.arguments"), "the platform's settings are contributed");
 });
+
+// what a user chose, and what is written so that it decides again for a language: undefined, nothing is said and nothing is written.
+const kept = [
+    ["no setting", {}, {}, {}, undefined],
+    ["UTF-8", { globalValue: "utf8" }, {}, {}, undefined],
+    ["UTF-8 with its mark", { globalValue: "utf8bom" }, {}, {}, undefined],
+    ["Windows-1252", { globalValue: "windows1252" }, {}, {}, undefined],
+    ["another, in the user's settings", { globalValue: "shiftjis" }, {}, {}, ["files.autoGuessEncoding", false, "user"]],
+    ["another, in the workspace's", { globalValue: "utf8", workspaceValue: "windows1251" }, {}, {}, ["files.autoGuessEncoding", false, "workspace"]],
+    ["another, in the folder's", { workspaceValue: "utf8", workspaceFolderValue: "windows1251" }, {}, {}, ["files.autoGuessEncoding", false, "folder"]],
+    ["another, that the workspace replaces", { globalValue: "windows1251", workspaceValue: "utf8" }, {}, {}, undefined],
+    ["another, for the language, which wins over a folder's for all languages", { globalLanguageValue: "windows1251", workspaceFolderValue: "utf8" }, {}, {}, ["files.autoGuessEncoding", false, "user"]],
+    ["another for all languages, and one the defaults read for this one", { globalValue: "windows1251", globalLanguageValue: "windows1252" }, {}, {}, undefined],
+    ["another, and no guess for the language already", { globalValue: "windows1251" }, { globalLanguageValue: false }, {}, undefined],
+    ["another, and candidates for the language already", { globalValue: "windows1251" }, {}, { workspaceLanguageValue: ["utf8", "windows1251"] }, undefined],
+    ["another, and a guess among all encodings", { globalValue: "shiftjis" }, { globalValue: true }, {}, ["files.candidateGuessEncodings", [], "user"]],
+    ["a guess among all encodings, and no encoding", {}, { workspaceValue: true }, {}, ["files.candidateGuessEncodings", [], "workspace"]],
+    ["a guess among all encodings, that the workspace turns off", {}, { globalValue: true, workspaceValue: false }, {}, undefined],
+    ["candidates of their own for all languages", {}, { globalValue: true }, { workspaceValue: ["utf8", "shiftjis"] }, ["files.candidateGuessEncodings", ["utf8", "shiftjis"], "workspace"]],
+    ["candidates of their own, and no guess", {}, {}, { globalValue: ["utf8", "shiftjis"] }, undefined],
+    ["the defaults' own candidates for all languages", {}, { globalValue: true }, { globalValue: ["utf8", "windows1252"] }, undefined],
+];
+
+for (const [name, encoding, autoGuess, candidates, expected] of kept) {
+    test(`a user's encoding is kept where they set it: ${name}`, () => {
+        // the extension's own defaults, which VS Code answers beside what the user set, are not the user's.
+        const keep = settings.encodingToKeep(
+            { defaultValue: "utf8", ...encoding },
+            { defaultValue: false, defaultLanguageValue: true, ...autoGuess },
+            { defaultValue: [], defaultLanguageValue: ["utf8", "windows1252"], ...candidates },
+        );
+
+        assert.deepEqual(keep && [keep.key, keep.value, keep.level], expected);
+    });
+}

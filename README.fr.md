@@ -92,6 +92,8 @@ Ces valeurs par défaut l'emportent sur les mêmes paramètres réglés pour tou
 }
 ```
 
+Si vos fichiers sont dans un autre encodage, `files.encoding` ne suffit plus à le choisir, parce que l'encodage deviné l'emporte. L'extension vous le signale et vous propose de garder le vôtre. Pour le faire vous-même, réglez `files.autoGuessEncoding` à `false` pour `[vba]` et `[vbscript]`, puis fermez et rouvrez les fichiers ouverts.
+
 ## Ouvrir un espace de travail
 
 Ouvrez le dossier d'un projet RDCore : le dossier qui contient le fichier `.rdproj`. L'extension démarre quand le dossier ou l'un de ses sous-dossiers en contient un, ou quand vous ouvrez un module. Elle ouvre le dossier du premier `.rdproj` qu'elle trouve, dans le dossier ouvert ou jusqu'à quatre niveaux plus bas, comme espace de travail de la plateforme.

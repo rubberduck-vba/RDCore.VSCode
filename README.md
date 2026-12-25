@@ -92,6 +92,8 @@ These defaults take precedence over the same settings set for all languages. To 
 }
 ```
 
+If your files are in another encoding, `files.encoding` alone no longer decides for them, because the guess wins over it. The extension tells you so and offers to keep your encoding. To do it yourself, set `files.autoGuessEncoding` to `false` for `[vba]` and `[vbscript]`, then close and reopen the files that are open.
+
 ## Opening a workspace
 
 Open the folder of an RDCore project: the folder that has the `.rdproj` file. The extension starts when the folder or a folder under it has one, or when you open a module. It opens the folder of the first `.rdproj` it finds, in the opened folder or up to four folders below it, as the platform's workspace.

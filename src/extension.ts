@@ -35,6 +35,7 @@ import {
     changedList,
     contributedKeyOf,
     contributedSettings,
+    encodingToKeep,
     machineKeysOf,
     setValuesOf,
 } from "./settings";
@@ -81,15 +82,55 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // the editor also activates the extension to list its MCP servers (onMcpCollection), in any workspace: the language server starts for
     // an RDCore project, or once a module is opened, a file or an untitled buffer.
     if (hasRDCoreWork()) {
+        void offerToKeepEncoding();
         await start();
     } else {
         const waiting = vscode.workspace.onDidOpenTextDocument(document => {
             if (isModule(document)) {
                 waiting.dispose();
+                void offerToKeepEncoding();
                 void start();
             }
         });
         context.subscriptions.push(waiting);
+    }
+}
+
+// the extension's defaults have VS Code guess between UTF-8 and Windows-1252 for its languages, and a guess wins over files.encoding. A user who
+// chose another encoding, or a guess of their own, is told, at each start, until they keep it: nothing is written before they say so, and then where
+// their own setting is.
+async function offerToKeepEncoding(): Promise<void> {
+    const writes = new Map<string, () => Thenable<void>>();
+    for (const uri of vscode.workspace.workspaceFolders?.map(folder => folder.uri) ?? [undefined]) {
+        for (const languageId of ["vba", "vbscript"]) {
+            const settings = vscode.workspace.getConfiguration(undefined, { uri, languageId });
+            const keep = encodingToKeep(settings.inspect("files.encoding"), settings.inspect("files.autoGuessEncoding"), settings.inspect("files.candidateGuessEncodings"));
+            if (keep) {
+                const target = keep.level === "user" ? vscode.ConfigurationTarget.Global
+                    : keep.level === "workspace" ? vscode.ConfigurationTarget.Workspace
+                    : vscode.ConfigurationTarget.WorkspaceFolder;
+                writes.set([languageId, keep.level, keep.level === "folder" ? uri : ""].join(" "), () => settings.update(keep.key, keep.value, target, true));
+            }
+        }
+    }
+
+    if (writes.size === 0) {
+        return;
+    }
+
+    const keepIt = vscode.l10n.t("Keep My Encoding");
+    const message = vscode.l10n.t("RDCore: your encoding settings no longer apply to VBA and VBScript files, which now open as UTF-8 or Windows-1252. Saving a file that opened in the wrong encoding can damage its text. Keep your encoding before you edit, then close and reopen the files that are open.");
+    if ((await vscode.window.showWarningMessage(message, keepIt)) !== keepIt) {
+        return;
+    }
+
+    try {
+        for (const write of writes.values()) {
+            await write();
+        }
+    } catch (error) {
+        // VS Code says why it did not write the settings file, in its user's language.
+        void vscode.window.showErrorMessage((error as Error).message);
     }
 }
 
