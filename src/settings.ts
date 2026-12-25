@@ -149,19 +149,20 @@ const EncodingsRead = ["utf8", "utf8bom", "windows1252"];
 
 /**
  * The setting that keeps what a user chose for the encoding of their files of a language, when the extension's defaults for it (guess between UTF-8
- * and Windows-1252) win over that choice: undefined when the defaults read what they chose, or when they set the guess for the language themself.
+ * and Windows-1252) win over that choice: undefined when the defaults read what they chose, or when they set the candidates for the language, or no guess, themself.
  */
 export function encodingToKeep(
     encoding: InspectedValue<string> | undefined,
     autoGuess: InspectedValue<boolean> | undefined,
     candidates: InspectedValue<string[]> | undefined,
 ): EncodingToKeep | undefined {
-    if (languageValueOf(autoGuess) || languageValueOf(candidates)) {
+    // turned on for the language alone, a guess is still made among the defaults' candidates.
+    const guess = languageValueOf(autoGuess) ?? valueOf(autoGuess);
+    if (languageValueOf(candidates) || languageValueOf(autoGuess)?.value === false) {
         return undefined;
     }
 
     const isTheirs = (name: string) => !EncodingsRead.includes(name);
-    const guess = valueOf(autoGuess);
     if (guess?.value === true) {
         // VS Code guessed for them already, among the candidates they set, or among all the encodings it knows.
         const among = valueOf(candidates);
